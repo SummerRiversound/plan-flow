@@ -2,6 +2,13 @@
 
 All notable changes to this mod. Versions follow `version` in `.claude-plugin/plugin.json`; installed copies update when it changes.
 
+## 0.3.0 — 2026-11-30
+
+### Added
+
+- Plan Flow is also a Paseo plugin, listed at https://paseo.sh/plugins/summerriversound/plan-flow. It keeps a plan board for each Paseo agent and shows it in the Explorer, above the composer and on the workspace row.
+- Inside a Claude session that the Paseo plugin opened, the mod rests: it draws no plan and calls no planner model, and `/flow` points to the Paseo panel, so the plan is not made twice.
+
 ## 0.2.2 — 2026-11-17
 
 ### Changed

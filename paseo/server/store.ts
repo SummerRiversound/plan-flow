@@ -15,7 +15,9 @@ const KEPT = 50
 
 // `workspaceId` lets a workspace's sidebar row find its agents' boards; null when Paseo gave none.
 // `design`: where the agent's designs stand, and the plugin's model calls for it.
-export type SavedBoard = { board: Board; savedAt: number; workspaceId?: string | null; design?: DesignState }
+// `failure`: why the newest model call for it gave no answer, until one answers.
+export type Failure = { at: number; reason: string }
+export type SavedBoard = { board: Board; savedAt: number; workspaceId?: string | null; design?: DesignState; failure?: Failure }
 type Saved = Record<string, SavedBoard>
 
 const readAll = async (): Promise<Saved> => {
@@ -26,7 +28,7 @@ const readAll = async (): Promise<Saved> => {
   }
 }
 
-export const loadBoard = async (agentId: string): Promise<{ board: Board; savedAt: number | null; design?: DesignState }> => {
+export const loadBoard = async (agentId: string): Promise<{ board: Board; savedAt: number | null; design?: DesignState; failure?: Failure }> => {
   const saved = (await readAll())[agentId]
   return saved === undefined ? { board: emptyBoard(), savedAt: null } : saved
 }
@@ -38,8 +40,8 @@ export const loadBoards = (): Promise<Readonly<Saved>> => readAll()
 // the file, and the second write would drop the first one's board.
 let writing: Promise<unknown> = Promise.resolve()
 
-export const saveBoard = (agentId: string, board: Board, now: number, workspaceId: string | null, design?: DesignState): Promise<void> => {
-  const next = writing.then(() => write(agentId, { board, savedAt: now, workspaceId, ...(design === undefined ? {} : { design }) }))
+export const saveBoard = (agentId: string, board: Board, now: number, workspaceId: string | null, design?: DesignState, failure?: Failure): Promise<void> => {
+  const next = writing.then(() => write(agentId, { board, savedAt: now, workspaceId, ...(design === undefined ? {} : { design }), ...(failure === undefined ? {} : { failure }) }))
   writing = next.catch(() => undefined)
   return next
 }

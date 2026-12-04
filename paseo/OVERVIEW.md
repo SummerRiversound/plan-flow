@@ -24,14 +24,15 @@ A question, a chat or a one-step job leaves the board as it is.
 
 ## Data and costs
 
-- After each turn, the plugin sends the text of that turn to Anthropic through Claude Code under your Claude account: your request, the agent's answer, the commands and files it used, and the start of what some tools returned. A reshaping call sends a short log of the whole session in the same way.
+- After each turn, the plugin sends the text of that turn to Anthropic through Claude Code under the agent's Claude account (the account an account plugin set for that agent, else the account Claude Code is signed in with on the daemon machine): your request, the agent's answer, the commands and files it used, and the start of what some tools returned. A reshaping call sends a short log of the whole session in the same way.
 - These calls run with no tools, none of your Claude Code settings, skills or MCP servers, and no saved session.
-- They are billed to your Claude account. The small model's call costs a fraction of a cent. The larger model's calls stop for an agent once they reach $2.
+- They are billed to that Claude account and count toward its usage limits. The small model's call costs a fraction of a cent. The larger model's calls stop for an agent once they reach $2.
 - Boards are saved on the daemon machine, in `plugin-data/plan-flow/` inside the daemon's Paseo home (`~/.paseo` by default).
 
 ## Limitations
 
 - Without the `claude` command on the daemon machine, no plan is drawn.
+- When a model call gives no answer, for example because the account reached a usage limit, the panel shows the reason Claude Code gave and keeps the last plan until a call answers. After three failed calls in a row on one account, its calls pause for 15 minutes.
 - Background agents are not planned.
 - A reshaping call reads the newest 2,000 timeline entries of a session, so the oldest turns of a very long session are not read.
 - The plan follows the language you write in.

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
+import { chmod, mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { delimiter, join } from 'node:path'
 import { test } from 'node:test'
-import { accountEnvOf, answerOf, callGate, failureOf, plannerArgs } from '../server/ask'
+import { accountEnvOf, answerOf, callGate, claudeAsk, designAsk, failureOf, plannerArgs } from '../server/ask'
 
 // The top-level shape `claude -p --output-format json` printed in Claude Code 2.1.332, trimmed.
 const printed = (over: Record<string, unknown>) =>
@@ -71,4 +74,30 @@ test('after three failed calls in a row an account pauses for 15 minutes, a fail
   gate.record('/homes/a', true)
   gate.record('/homes/a', false)
   assert.equal(gate.paused('/homes/a'), false)
+})
+
+// A stand-in `claude` first on PATH: the calls below start a real process and read what it prints.
+// They share the module's pause, so they run in this order: two failures, a third that pauses, then a paused call.
+const bin = await mkdtemp(join(tmpdir(), 'plan-flow-claude-'))
+process.env.PATH = `${bin}${delimiter}${process.env.PATH ?? ''}`
+const fakeClaude = async (script: string) => {
+  await writeFile(join(bin, 'claude'), `#!/bin/sh\ncat > /dev/null\n${script}\n`)
+  await chmod(join(bin, 'claude'), 0o755)
+}
+const LIMIT = "You've hit your weekly limit · resets Dec 7 at 8am (Asia/Seoul)"
+
+test('a call that hit a usage limit gives the reason Claude Code printed, without the exit code', async () => {
+  // The shape Claude Code 2.1.334 printed for an account past its weekly limit, trimmed.
+  await fakeClaude(`printf '%s' '${JSON.stringify({ type: 'result', subtype: 'success', is_error: true, api_error_status: 429, result: LIMIT, total_cost_usd: 0, usage: {} }).replaceAll("'", "'\"'\"'")}'; exit 1`)
+
+  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: LIMIT })
+  assert.deepEqual(await designAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: LIMIT })
+})
+
+test('a call that prints no answer gives its stderr line, and a paused account gives the last reason without running claude', async () => {
+  await fakeClaude(`echo 'error: unknown option --safe-mode' >&2; exit 2`)
+  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: 'error: unknown option --safe-mode' })
+
+  await fakeClaude(`printf '%s' '{"type":"result","is_error":false,"result":"[]","total_cost_usd":0,"usage":{}}'`)
+  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: 'error: unknown option --safe-mode' })
 })

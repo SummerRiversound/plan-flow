@@ -1,7 +1,7 @@
 import type { PluginServerContext } from '@getpaseo/plugin/server'
 import type { AgentTimelineItem } from '@getpaseo/protocol/agent-types'
 import { claudeAsk, designAsk } from './server/ask'
-import { loadBoard, loadBoards, saveBoard } from './server/store'
+import { type Failure, loadBoard, loadBoards, saveBoard } from './server/store'
 import { afterTurn, type DesignCall, designNow, freshDesign, SETTLE_MS, type TurnDeps } from './server/turn'
 import { PASEO_ENV } from './shared/host'
 import { boardRpc, boardsRpc } from './shared/rpc'
@@ -36,6 +36,7 @@ export default function contribute(server: PluginServerContext) {
     queue.set(id, next)
     void next.finally(() => queue.get(id) === next && queue.delete(id))
   }
+  const failed = (reason: string | null): Failure | undefined => (reason === null ? undefined : { at: Date.now(), reason })
   const designed = (call: DesignCall | undefined, started: number): string =>
     call !== undefined && call.at >= started ? `, design ${call.result}${call.cost === undefined ? '' : ` ($${call.cost.toFixed(3)}, ${call.input} in)`}` : ''
 
@@ -65,7 +66,7 @@ export default function contribute(server: PluginServerContext) {
       const started = Date.now()
       const out = await designNow(board, design ?? freshDesign(), deps)
       console.log(`[plan-flow] rest ${id.slice(0, 8)}${designed(out.design.calls.at(-1), started)} in ${Date.now() - started} ms`)
-      await saveBoard(id, out.board, Date.now(), event.agent.workspaceId, out.design)
+      await saveBoard(id, out.board, Date.now(), event.agent.workspaceId, out.design, failed(out.failure))
     }
     enqueue(id, 'look', async () => {
       const page = await timeline.refetch({ direction: 'tail', limit: 1, wholeTurns: true })
@@ -74,14 +75,14 @@ export default function contribute(server: PluginServerContext) {
       const started = Date.now()
       const out = await afterTurn(board, design ?? freshDesign(), turn, deps)
       console.log(`[plan-flow] look ${id.slice(0, 8)}: ${out.looked === null ? 'no answer' : `${out.looked} ops`}${designed(out.design.calls.at(-1), started)} in ${Date.now() - started} ms`)
-      await saveBoard(id, out.board, Date.now(), event.agent.workspaceId, out.design)
+      await saveBoard(id, out.board, Date.now(), event.agent.workspaceId, out.design, failed(out.failure))
       if (out.settles && !working.has(id)) resting.set(id, setTimeout(() => (resting.delete(id), enqueue(id, 'rest', rest)), SETTLE_MS))
     })
   })
 
   server.handle(boardRpc, async ({ agentId }) => {
-    const { board, savedAt } = await loadBoard(agentId)
-    return { plan: board.plan.nodes.length === 0 ? null : board.plan, savedAt }
+    const { board, savedAt, failure } = await loadBoard(agentId)
+    return { plan: board.plan.nodes.length === 0 ? null : board.plan, savedAt, failure: failure ?? null }
   })
 
   server.handle(boardsRpc, async () =>

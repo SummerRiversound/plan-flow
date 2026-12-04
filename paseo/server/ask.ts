@@ -77,32 +77,40 @@ const agentAccountEnv = (agentId: string): Promise<Record<string, string> | null
     execFile('ps', ['axeww', '-o', 'command='], { maxBuffer: 64 * 1024 * 1024 }, (err, stdout) => resolve(err ? null : accountEnvOf(stdout, agentId))),
   )
 
-// Why a call gave no answer, for the log: the CLI's own error line (a usage limit, a sign-in), else stderr's.
-export const failureOf = (code: number | null, stdout: string, stderr: string): string => {
+// Why a call gave no answer, as the panel shows it: the CLI's own error line (a usage limit, a sign-in), else stderr's.
+export const reasonOf = (stdout: string, stderr: string): string => {
   let why = stderr.split('\n')[0]?.trim() || 'printed no answer'
   try {
     const r = JSON.parse(stdout) as { is_error?: unknown; result?: unknown }
     if (r.is_error === true && typeof r.result === 'string') why = r.result.split('\n')[0] ?? why
   } catch {}
 
-  return `exit ${code ?? 'killed'}: ${why.slice(0, 200)}`
+  return why.slice(0, 200)
 }
+
+// The same reason for the log, with the exit code.
+export const failureOf = (code: number | null, stdout: string, stderr: string): string => `exit ${code ?? 'killed'}: ${reasonOf(stdout, stderr)}`
+
+// A call that gave no answer, and why.
+export type Failed = { error: string }
 
 // After this many failed calls in a row an account's calls pause, so a broken setup cannot spawn Claude every turn.
 const FAILS_BEFORE_PAUSE = 3
 const PAUSE_MS = 15 * 60_000
 
 // Failures stay counted through a pause: one more failure after it pauses again, a success clears it.
+// `why` keeps the last failure's reason, so a paused call still says why.
 export const callGate = (now: () => number) => {
-  const state = new Map<string, { fails: number; until: number }>()
+  const state = new Map<string, { fails: number; until: number; why?: string }>()
   return {
     paused: (account: string) => now() < (state.get(account)?.until ?? 0),
-    record: (account: string, ok: boolean) => {
+    why: (account: string) => state.get(account)?.why,
+    record: (account: string, ok: boolean, why?: string) => {
       if (ok) return void state.delete(account)
       const fails = (state.get(account)?.fails ?? 0) + 1
       const until = fails >= FAILS_BEFORE_PAUSE ? now() + PAUSE_MS : 0
       if (until > 0) console.error(`[plan-flow] ${fails} model calls failed in a row; pausing calls for ${PAUSE_MS / 60_000} min`)
-      state.set(account, { fails, until })
+      state.set(account, { fails, until, why })
     },
   }
 }
@@ -110,10 +118,10 @@ export const callGate = (now: () => number) => {
 const gate = callGate(Date.now)
 
 // shortcut: through the `claude` on the daemon's PATH, whatever the agent's provider; a daemon without Claude Code plans nothing.
-const print = async (cwd: string, agentId: string, args: string[], prompt: string, timeoutMs: number, extra: Record<string, string> = {}): Promise<Printed | null> => {
+const print = async (cwd: string, agentId: string, args: string[], prompt: string, timeoutMs: number, extra: Record<string, string> = {}): Promise<Printed | Failed> => {
   const account = await agentAccountEnv(agentId)
   const key = account?.CLAUDE_CONFIG_DIR ?? ''
-  if (gate.paused(key)) return null
+  if (gate.paused(key)) return { error: gate.why(key) ?? `calls paused for ${PAUSE_MS / 60_000} min after ${FAILS_BEFORE_PAUSE} failures in a row` }
   const env: NodeJS.ProcessEnv = { ...process.env }
   if (account !== null) for (const k of ACCOUNT_KEYS) delete env[k]
   Object.assign(env, account, extra)
@@ -122,13 +130,14 @@ const print = async (cwd: string, agentId: string, args: string[], prompt: strin
     let out = ''
     let err = ''
     let done = false
-    const stop = (answer: Printed | null, why?: string) => {
+    // `why` is the panel's reason; `logged` adds what only the log needs, such as the exit code.
+    const stop = (answer: Printed | null, why?: string, logged = why) => {
       if (done) return
       done = true
       clearTimeout(timer)
-      if (why !== undefined) console.error(`[plan-flow] model call failed (${why})`)
-      gate.record(key, answer !== null)
-      resolve(answer)
+      if (logged !== undefined) console.error(`[plan-flow] model call failed (${logged})`)
+      gate.record(key, answer !== null, why)
+      resolve(answer ?? { error: why ?? 'printed no answer' })
     }
     const timer = setTimeout(() => {
       void terminateProcess(child)
@@ -147,7 +156,7 @@ const print = async (cwd: string, agentId: string, args: string[], prompt: strin
     child.on('error', e => stop(null, e.message))
     child.on('close', code => {
       const answer = printedOf(out)
-      stop(answer, answer === null ? failureOf(code, out, err) : undefined)
+      stop(answer, answer === null ? reasonOf(out, err) : undefined, answer === null ? failureOf(code, out, err) : undefined)
     })
     child.stdin.end(prompt)
   })
@@ -155,11 +164,13 @@ const print = async (cwd: string, agentId: string, args: string[], prompt: strin
 
 export const claudeAsk =
   (cwd: string, agentId: string): Ask =>
-  async (system, prompt) =>
-    (await print(cwd, agentId, plannerArgs(system), prompt, LOOK_TIMEOUT_MS))?.text ?? null
+  async (system, prompt) => {
+    const r = await print(cwd, agentId, plannerArgs(system), prompt, LOOK_TIMEOUT_MS)
+    return 'error' in r ? r : r.text
+  }
 
 // The design is asked once and its prompt differs every time, so a cache write would be paid and never read.
 export const designAsk =
   (cwd: string, agentId: string) =>
-  (system: string, prompt: string): Promise<Printed | null> =>
+  (system: string, prompt: string): Promise<Printed | Failed> =>
     print(cwd, agentId, plannerArgs(system, DESIGN_MODEL), prompt, DESIGN_TIMEOUT_MS, { DISABLE_PROMPT_CACHING: '1' })

@@ -9,6 +9,7 @@ const en = {
   failed: 'Could not read the plan.',
   retry: 'Try again',
   empty: "The plan appears after this agent's next turn.",
+  stalled: 'The plan could not be updated: {{reason}}',
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '{{done}} of {{total}} steps done',
   now: {
@@ -49,6 +50,7 @@ const ko: typeof en = {
   failed: '계획을 읽지 못했어요.',
   retry: '다시 시도',
   empty: '이 에이전트의 다음 턴이 끝나면 계획이 보여요.',
+  stalled: '계획을 갱신하지 못했어요: {{reason}}',
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '{{total}}단계 중 {{done}}단계 끝남',
   now: {

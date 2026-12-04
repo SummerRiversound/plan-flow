@@ -27,3 +27,11 @@ test("the boards are kept under the daemon's own Paseo home, so two daemons on o
   await saveBoard('d', titled('D'), 3, null)
   await access(join(home, 'plugin-data', 'plan-flow', 'boards.json'))
 })
+
+test("the reason the last model call failed is kept with the board, and a later save without one drops it", async () => {
+  await saveBoard('e', titled('E'), 4, null, undefined, { at: 4, reason: 'weekly limit' })
+  assert.deepEqual((await loadBoard('e')).failure, { at: 4, reason: 'weekly limit' })
+
+  await saveBoard('e', titled('E'), 5, null)
+  assert.equal((await loadBoard('e')).failure, undefined)
+})

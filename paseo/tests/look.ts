@@ -26,7 +26,7 @@ test('a turn goes to the planner with its system prompt, and the board it answer
   assert.equal(asked[0]?.system, PLANNER_SYSTEM)
   assert.match(asked[0]?.prompt ?? '', /The board is empty\./)
   assert.match(asked[0]?.prompt ?? '', /The person asked: Add a dark theme/)
-  assert.ok(r !== null)
+  assert.ok(!('error' in r))
   assert.equal(r.applied, 1)
   assert.equal(r.board.plan.title, 'Dark theme')
   assert.deepEqual(r.board.plan.nodes.map(n => [n.title, n.status]), [['Read the theme', 'in_progress'], ['Add the palette', 'pending']])
@@ -36,12 +36,13 @@ test('ops the board refuses are skipped and the rest still land', async () => {
   const answer = JSON.stringify([{ op: 'next', id: '9' }, ...JSON.parse(setOp)])
   const r = await look(emptyBoard(), turn, async () => answer, 1_000)
 
-  assert.equal(r?.applied, 1)
-  assert.equal(r?.board.plan.title, 'Dark theme')
+  assert.ok(!('error' in r))
+  assert.equal(r.applied, 1)
+  assert.equal(r.board.plan.title, 'Dark theme')
 })
 
-test('a planner that gives no answer leaves the board alone', async () => {
-  assert.equal(await look(emptyBoard(), turn, async () => null, 1_000), null)
+test('a planner that gives no answer leaves the board alone and passes on why', async () => {
+  assert.deepEqual(await look(emptyBoard(), turn, async () => ({ error: 'weekly limit' }), 1_000), { error: 'weekly limit' })
 })
 
 test('a turn with nothing the planner hears does not call it', async () => {

@@ -75,10 +75,11 @@ test('no design after a question answered with no work, or after a look that mov
 })
 
 test('a design that gives no answer is owed: the next turn with work asks again though the planner moved the board', async () => {
-  const silent = deps({ design: async () => null })
+  const silent = deps({ design: async () => ({ error: 'weekly limit' }) })
   const first = await afterTurn(start(), freshDesign(), worked, silent.d)
   assert.equal(first.design.owed, true)
-  assert.deepEqual(first.design.calls.map(c => c.result), ['no answer'])
+  assert.deepEqual(first.design.calls.map(c => [c.result, c.error]), [['no answer', 'weekly limit']])
+  assert.equal(first.failure, 'weekly limit')
 
   const moved = deps({ look: async () => JSON.stringify([{ op: 'update', updates: [{ id: '1', status: 'completed' }] }]) })
   const second = await afterTurn(first.board, first.design, worked, moved.d)
@@ -114,4 +115,15 @@ test('a turn that did work and moved the board settles: the design is due once t
   // No work, or a design right after the turn, leaves nothing to settle.
   assert.equal((await afterTurn(start(), freshDesign(), talked, deps().d)).settles, false)
   assert.equal((await afterTurn(start(), freshDesign(), worked, deps().d)).settles, false)
+})
+
+test('a look that gets no answer passes on why, and the next answered turn clears it', async () => {
+  const limited = deps({ look: async () => ({ error: 'weekly limit' }) })
+  const out = await afterTurn(start(), freshDesign(), talked, limited.d)
+  assert.equal(out.looked, null)
+  assert.equal(out.failure, 'weekly limit')
+
+  assert.equal((await afterTurn(out.board, out.design, talked, deps().d)).failure, null)
+  assert.equal((await designNow(out.board, out.design, deps().d)).failure, null)
+  assert.equal((await designNow(out.board, out.design, deps({ design: async () => ({ error: 'signed out' }) }).d)).failure, 'signed out')
 })

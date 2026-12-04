@@ -275,6 +275,11 @@ function Head({ plan, now, ctx }: { plan: Plan; now: Now; ctx: Ctx }) {
   )
 }
 
+// Why the plan stopped changing: the newest model call gave no answer (a usage limit, a sign-in).
+function Stalled({ reason, ctx }: { reason: string; ctx: Ctx }) {
+  return <Text style={[ctx.s.small, { color: ctx.theme.colors.statusWarning, marginBottom: 8 }]} accessibilityRole="alert">{ctx.t('stalled', { reason })}</Text>
+}
+
 export function PlanPanel({ theme, layout, params, tab }: PluginAgentPanelProps) {
   const { t } = useMessages()
   const q = useBoard(params.agentId)
@@ -284,6 +289,7 @@ export function PlanPanel({ theme, layout, params, tab }: PluginAgentPanelProps)
   const agent: AgentState = { status, attentionReason }
   const s = useMemo(() => stylesOf(theme, layout.compact), [theme, layout.compact])
   const plan = q.data?.plan ?? null
+  const failure = q.data?.failure ?? null
   const now = plan === null ? null : nowOf(plan, agent)
   const reduced = useReducedMotion()
   // The first frame with a plan appears whole; what changes after it moves.
@@ -316,9 +322,10 @@ export function PlanPanel({ theme, layout, params, tab }: PluginAgentPanelProps)
           </Pressable>
         </View>
       ) : plan === null || now === null ? (
-        <Text style={s.dim}>{t('empty')}</Text>
+        failure === null ? <Text style={s.dim}>{t('empty')}</Text> : <Stalled reason={failure.reason} ctx={ctx} />
       ) : (
         <>
+          {failure === null ? null : <Stalled reason={failure.reason} ctx={ctx} />}
           <Head plan={plan} now={now} ctx={ctx} />
           <Axis axis={axisOf(plan, folds)} ctx={ctx} />
         </>

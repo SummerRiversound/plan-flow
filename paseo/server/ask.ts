@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import { execFile } from 'node:child_process'
 import { spawnProcess, terminateProcess } from '@getpaseo/plugin/server'
 import type { Ask } from './look'
 
@@ -53,42 +54,112 @@ export const printedOf = (stdout: string): Printed | null => {
 
 export const answerOf = (stdout: string): string | null => printedOf(stdout)?.text ?? null
 
+// The variables that pick a Claude account. Account plugins set them on the agent in hooks that can
+// run after this plugin's (Paseo runs them in plugin id order), so they are read off the agent's process.
+const ACCOUNT_KEYS = ['CLAUDE_CONFIG_DIR', 'CLAUDE_SECURESTORAGE_CONFIG_DIR'] as const
+
+// The account variables of the agent's process in a `ps axeww` table, or null when the agent has none.
+// shortcut: a value with a space in it is cut at the space; read /proc or the SDK once Paseo exposes an agent's env.
+export const accountEnvOf = (table: string, agentId: string): Record<string, string> | null => {
+  const line = table.split('\n').find(l => ` ${l} `.includes(` PASEO_AGENT_ID=${agentId} `))
+  if (line === undefined) return null
+  const env: Record<string, string> = {}
+  for (const key of ACCOUNT_KEYS) {
+    const m = ` ${line}`.match(new RegExp(` ${key}=(\\S*)`))
+    if (m) env[key] = m[1] ?? ''
+  }
+
+  return env
+}
+
+const agentAccountEnv = (agentId: string): Promise<Record<string, string> | null> =>
+  new Promise(resolve =>
+    execFile('ps', ['axeww', '-o', 'command='], { maxBuffer: 64 * 1024 * 1024 }, (err, stdout) => resolve(err ? null : accountEnvOf(stdout, agentId))),
+  )
+
+// Why a call gave no answer, for the log: the CLI's own error line (a usage limit, a sign-in), else stderr's.
+export const failureOf = (code: number | null, stdout: string, stderr: string): string => {
+  let why = stderr.split('\n')[0]?.trim() || 'printed no answer'
+  try {
+    const r = JSON.parse(stdout) as { is_error?: unknown; result?: unknown }
+    if (r.is_error === true && typeof r.result === 'string') why = r.result.split('\n')[0] ?? why
+  } catch {}
+
+  return `exit ${code ?? 'killed'}: ${why.slice(0, 200)}`
+}
+
+// After this many failed calls in a row an account's calls pause, so a broken setup cannot spawn Claude every turn.
+const FAILS_BEFORE_PAUSE = 3
+const PAUSE_MS = 15 * 60_000
+
+// Failures stay counted through a pause: one more failure after it pauses again, a success clears it.
+export const callGate = (now: () => number) => {
+  const state = new Map<string, { fails: number; until: number }>()
+  return {
+    paused: (account: string) => now() < (state.get(account)?.until ?? 0),
+    record: (account: string, ok: boolean) => {
+      if (ok) return void state.delete(account)
+      const fails = (state.get(account)?.fails ?? 0) + 1
+      const until = fails >= FAILS_BEFORE_PAUSE ? now() + PAUSE_MS : 0
+      if (until > 0) console.error(`[plan-flow] ${fails} model calls failed in a row; pausing calls for ${PAUSE_MS / 60_000} min`)
+      state.set(account, { fails, until })
+    },
+  }
+}
+
+const gate = callGate(Date.now)
+
 // shortcut: through the `claude` on the daemon's PATH, whatever the agent's provider; a daemon without Claude Code plans nothing.
-const print = (cwd: string, args: string[], prompt: string, timeoutMs: number, env?: Record<string, string>): Promise<Printed | null> =>
-  new Promise(resolve => {
-    const child = spawnProcess('claude', args, { cwd, stdio: 'pipe', ...(env === undefined ? {} : { env: { ...process.env, ...env } }) })
+const print = async (cwd: string, agentId: string, args: string[], prompt: string, timeoutMs: number, extra: Record<string, string> = {}): Promise<Printed | null> => {
+  const account = await agentAccountEnv(agentId)
+  const key = account?.CLAUDE_CONFIG_DIR ?? ''
+  if (gate.paused(key)) return null
+  const env: NodeJS.ProcessEnv = { ...process.env }
+  if (account !== null) for (const k of ACCOUNT_KEYS) delete env[k]
+  Object.assign(env, account, extra)
+  return new Promise(resolve => {
+    const child = spawnProcess('claude', args, { cwd, stdio: 'pipe', env })
     let out = ''
-    const stop = (answer: Printed | null) => {
+    let err = ''
+    let done = false
+    const stop = (answer: Printed | null, why?: string) => {
+      if (done) return
+      done = true
       clearTimeout(timer)
+      if (why !== undefined) console.error(`[plan-flow] model call failed (${why})`)
+      gate.record(key, answer !== null)
       resolve(answer)
     }
     const timer = setTimeout(() => {
       void terminateProcess(child)
-      console.error('[plan-flow] model call timed out')
-      stop(null)
+      stop(null, `timed out after ${timeoutMs} ms`)
     }, timeoutMs)
     child.stdout.on('data', (chunk: Buffer) => {
       out += chunk.toString()
       if (out.length > MAX_OUTPUT) {
         void terminateProcess(child)
-        stop(null)
+        stop(null, 'printed too much')
       }
     })
-    child.on('error', err => {
-      console.error('[plan-flow] model call failed:', err.message)
-      stop(null)
+    child.stderr.on('data', (chunk: Buffer) => {
+      if (err.length < 4096) err += chunk.toString()
     })
-    child.on('close', () => stop(printedOf(out)))
+    child.on('error', e => stop(null, e.message))
+    child.on('close', code => {
+      const answer = printedOf(out)
+      stop(answer, answer === null ? failureOf(code, out, err) : undefined)
+    })
     child.stdin.end(prompt)
   })
+}
 
 export const claudeAsk =
-  (cwd: string): Ask =>
+  (cwd: string, agentId: string): Ask =>
   async (system, prompt) =>
-    (await print(cwd, plannerArgs(system), prompt, LOOK_TIMEOUT_MS))?.text ?? null
+    (await print(cwd, agentId, plannerArgs(system), prompt, LOOK_TIMEOUT_MS))?.text ?? null
 
 // The design is asked once and its prompt differs every time, so a cache write would be paid and never read.
 export const designAsk =
-  (cwd: string) =>
+  (cwd: string, agentId: string) =>
   (system: string, prompt: string): Promise<Printed | null> =>
-    print(cwd, plannerArgs(system, DESIGN_MODEL), prompt, DESIGN_TIMEOUT_MS, { DISABLE_PROMPT_CACHING: '1' })
+    print(cwd, agentId, plannerArgs(system, DESIGN_MODEL), prompt, DESIGN_TIMEOUT_MS, { DISABLE_PROMPT_CACHING: '1' })

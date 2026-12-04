@@ -54,8 +54,8 @@ export default function contribute(server: PluginServerContext) {
     wake(id)
     const timeline = paseo.agents.ref(id).timeline
     const deps: TurnDeps = {
-      look: claudeAsk(event.agent.cwd),
-      design: designAsk(event.agent.cwd),
+      look: claudeAsk(event.agent.cwd, id),
+      design: designAsk(event.agent.cwd, id),
       // shortcut: the newest SESSION_ENTRIES entries only; a longer session's oldest turns are not read.
       session: async () => turnsOf((await timeline.refetch({ direction: 'tail', limit: SESSION_ENTRIES, wholeTurns: true })).entries),
       now: Date.now,

@@ -5,6 +5,11 @@
   "media": [
     "assets/panel.png"
   ],
+  "translations": {
+    "ko": {
+      "description": "에이전트마다 단계, 확인 지점, 지금 진행 중인 단계, 내 확인을 기다리는 일을 실시간 계획 보드로 보여 줍니다."
+    }
+  },
   "requirements": {
     "paseo": ">=0.17.5"
   }

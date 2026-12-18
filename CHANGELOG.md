@@ -2,6 +2,13 @@
 
 All notable changes to this mod. Versions follow `version` in `.claude-plugin/plugin.json`; installed copies update when it changes.
 
+## 0.4.2 — 2026-12-18
+
+### Changed
+
+- When the mod's store cannot be read at session start, the session still follows the `enabled` option and starts with an empty board, where the rest of the start used to be skipped.
+- The Paseo plugin 0.3.0 says in your language why its plan stopped updating and what to do (install Claude Code on the daemon machine, sign in, wait for a usage limit to reset), with Claude Code's own words beneath. Before the first plan its panel says when a plan appears, background agents are told they get none, and a new install shows one notice on where to open the panel. A read error shows its cause and a larger Try again button; side-by-side stages lose their lower bracket; labels read Running, Parallel, Expected and Result. Its listing has an icon, current screenshots in English, Korean and Simplified Chinese, and a demo video. Boards the plugin saved before 0.3.0 still read: their failure kind comes from the reason they kept.
+
 ## 0.4.1 — 2026-12-18
 
 ### Changed

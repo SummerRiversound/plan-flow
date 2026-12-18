@@ -73,6 +73,9 @@ test('a failure is sorted into a kind the panel explains: no claude command, a u
   assert.equal(failureKindOf('spawn claude ENOENT'), 'not_installed')
   assert.equal(failureKindOf('timed out after 90000 ms'), 'timeout')
   assert.equal(failureKindOf('error: unknown option --safe-mode'), 'other')
+  // Words that only look like a missing command or a sign-in.
+  assert.equal(failureKindOf("ENOENT: no such file or directory, open '/repo/.claude/settings.json'"), 'other')
+  assert.equal(failureKindOf('The design input was empty while assigning steps'), 'other')
 })
 
 test('after three failed calls in a row an account pauses for 15 minutes, a failure after the pause pauses it again, and a success clears it', () => {

@@ -17,6 +17,12 @@ Im Prompt einer Claude-Code-Sitzung:
 
 Bitte Claude dann um eine beliebige Aufgabe, die mehr als ein paar Schritte braucht. Innerhalb weniger Sekunden erscheint ein Plan über dem Prompt und folgt der Arbeit, während sie läuft. Mit `/flow` öffnest du das Flussdiagramm.
 
+## Paseo-Plugin
+
+Seit 0.3.0 gibt es Plan Flow auch als [Paseo](https://paseo.sh)-Plugin. Es führt für jeden Agenten ein Live-Planboard, sodass du zwischen vielen Agenten wechseln kannst und trotzdem siehst, wo jeder steht: ein Plan-Panel, das du über die Plan-Flow-Pille über dem Eingabefeld eines Agenten oder über den Explorer öffnest, und die Zahl der erledigten Schritte in der Zeile des Arbeitsbereichs.
+
+Zum Installieren öffne die Plugin-Liste von Paseo und suche nach „Plan Flow“. Es braucht Paseo 0.17.5 oder neuer und einen angemeldeten Befehl `claude` auf dem Rechner, auf dem der Paseo-Daemon läuft. [Die Übersicht des Plugins](paseo/OVERVIEW.de.md) sagt, was es sendet und was es kostet.
+
 ## Was du siehst
 
 - **Der Baum über dem Prompt.** Der Titel des Plans, eine blasse Zeile dazu, wofür die Arbeit gedacht ist, und ein Fortschrittsbalken, darunter die Etappen mit ihren Aufgaben. Der laufende Schritt ist fett und zeigt einen Satz dazu, was er tut und warum. Wenn Claude auf dich wartet (eine Frage, eine Erlaubnis oder ein Zug, der mit offener Arbeit endete, während keine Hintergrund-Agenten, Workflows oder Shells mehr laufen; solange sie laufen, sagt die Zeile das in normalem Text), erscheint unter dem Fortschrittsbalken ein blauviolettes `● Wartet auf deine Antwort`, und der laufende Schritt nimmt dieselbe Farbe an. Fertige Etappen klappen auf eine Zeile zusammen, und der Baum beschränkt sich auf 10 Zeilen um den aktuellen Schritt, sodass er deine Unterhaltung nie wegschiebt. Drück auf den Titel (`▴`), um ihn auf den Titel, diese Zeile und den Fortschrittsbalken zu verkleinern, und noch einmal (`▾`), um ihn zu öffnen. `Flussdiagramm ▸` rechts öffnet die Schublade. Wenn der Plan fertig ist, klappt der Baum auf seinen Titel, diese Zeile und den vollen Fortschrittsbalken zusammen und bleibt, bis der nächste Plan beginnt; drück auf den Titel, um ihn zu öffnen.

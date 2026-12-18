@@ -17,6 +17,12 @@ At the prompt of a Claude Code session:
 
 Then ask Claude for any task that takes more than a couple of steps. A plan appears above the prompt within a few seconds and follows the work as it goes. Type `/flow` to open the flowchart.
 
+## Paseo plugin
+
+Since 0.3.0, Plan Flow is also a [Paseo](https://paseo.sh) plugin. It keeps a live plan board for each agent, so you can switch between many agents and still see where each one stands: a plan panel you open from the Plan Flow pill above an agent's composer or from the Explorer, and a count of finished steps on the workspace row.
+
+To install it, open Paseo's plugin list and search for "Plan Flow". It needs Paseo 0.17.5 or later and a signed-in `claude` command on the machine that runs the Paseo daemon. [The plugin's overview](paseo/OVERVIEW.md) says what it sends and what it costs.
+
 ## What you see
 
 - **The tree above the prompt.** The plan's title, one dim line on what the work is for, and a progress bar, then the stages with their tasks. The running step is bold and shows one sentence on what it does and why. When Claude waits on you (a question, a permission, or a turn that ended with work left and no background agents, workflows or shells still running; while they run the line says so in plain text), a blue-violet `● Waiting for your answer` shows under the progress bar and the running step takes the same colour. Finished stages fold to one line, and the tree keeps to 10 rows around the current step, so it never pushes your conversation away. Press the title (`▴`) to shrink it to the title, that line and the progress bar, and again (`▾`) to open it. `Flowchart ▸` on the right opens the drawer. When the plan is done, the tree folds to its title, that line and the full progress bar and stays until the next plan starts; press the title to open it.

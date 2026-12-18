@@ -17,6 +17,12 @@ No prompt de uma sessão do Claude Code:
 
 Depois peça ao Claude qualquer tarefa que leve mais do que alguns passos. Em poucos segundos um plano aparece acima do prompt e acompanha o trabalho conforme ele avança. Digite `/flow` para abrir o fluxograma.
 
+## Plugin do Paseo
+
+Desde a 0.3.0, o Plan Flow também é um plugin do [Paseo](https://paseo.sh). Ele mantém um quadro de plano ao vivo para cada agente, então você pode alternar entre muitos agentes e ainda ver em que ponto cada um está: um painel do plano que você abre pela pílula do Plan Flow acima do campo de mensagem de um agente ou pelo Explorer, e uma contagem de etapas concluídas na linha do espaço de trabalho.
+
+Para instalar, abra a lista de plugins do Paseo e busque "Plan Flow". Ele precisa do Paseo 0.17.5 ou posterior e do comando `claude` com login na máquina que roda o daemon do Paseo. [A visão geral do plugin](paseo/OVERVIEW.pt-BR.md) diz o que ele envia e quanto custa.
+
 ## O que você vê
 
 - **A árvore acima do prompt.** O título do plano, uma linha clara sobre para que serve o trabalho e uma barra de progresso; depois, as etapas com suas tarefas. A etapa em andamento fica em negrito e mostra uma frase sobre o que faz e por quê. Quando o Claude espera por você (uma pergunta, uma permissão, ou um turno que terminou com trabalho pendente e sem agentes, workflows ou shells em segundo plano ainda rodando; enquanto rodam, a linha diz isso em texto normal), um `● Aguardando sua resposta` azul-violeta aparece sob a barra de progresso e a etapa em andamento ganha a mesma cor. Etapas concluídas se recolhem em uma linha, e a árvore se limita a 10 linhas em volta da etapa atual, então nunca empurra sua conversa para fora. Pressione o título (`▴`) para reduzi-la ao título, àquela linha e à barra de progresso, e de novo (`▾`) para abri-la. `Fluxograma ▸` à direita abre a gaveta. Quando o plano termina, a árvore se recolhe ao título, àquela linha e à barra de progresso cheia e fica até o próximo plano começar; pressione o título para abri-la.

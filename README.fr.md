@@ -17,6 +17,12 @@ Dans le prompt d'une session Claude Code :
 
 Demandez ensuite à Claude n'importe quelle tâche qui prend plus de quelques étapes. Un plan apparaît au-dessus du prompt en quelques secondes et suit le travail au fur et à mesure. Tapez `/flow` pour ouvrir l'organigramme.
 
+## Plugin Paseo
+
+Depuis la 0.3.0, Plan Flow est aussi un plugin [Paseo](https://paseo.sh). Il tient un tableau de plan en direct pour chaque agent, pour que vous puissiez passer d'un agent à l'autre et voir quand même où en est chacun : un panneau du plan que vous ouvrez depuis la pastille Plan Flow au-dessus du champ de saisie d'un agent ou depuis l'Explorer, et le nombre d'étapes terminées sur la ligne de l'espace de travail.
+
+Pour l'installer, ouvrez la liste des plugins de Paseo et cherchez « Plan Flow ». Il faut Paseo 0.17.5 ou plus récent et une commande `claude` connectée sur la machine qui exécute le daemon Paseo. [La présentation du plugin](paseo/OVERVIEW.fr.md) dit ce qu'il envoie et ce qu'il coûte.
+
 ## Ce que vous voyez
 
 - **L'arbre au-dessus du prompt.** Le titre du plan, une ligne pâle sur le but du travail et une barre de progression, puis les étapes avec leurs tâches. L'étape en cours est en gras et montre une phrase sur ce qu'elle fait et pourquoi. Quand Claude vous attend (une question, une autorisation, ou un tour qui s'est terminé avec du travail restant et sans agents, workflows ou shells encore actifs en arrière-plan ; tant qu'ils tournent, la ligne le dit en texte normal), un `● En attente de votre réponse` bleu-violet s'affiche sous la barre de progression et l'étape en cours prend la même couleur. Les étapes terminées se replient sur une ligne, et l'arbre se limite à 10 lignes autour de l'étape en cours, pour ne jamais repousser votre conversation. Appuyez sur le titre (`▴`) pour le réduire au titre, à cette ligne et à la barre de progression, et à nouveau (`▾`) pour l'ouvrir. `Organigramme ▸` à droite ouvre le tiroir. Quand le plan est terminé, l'arbre se replie sur son titre, cette ligne et la barre de progression pleine, et reste jusqu'au début du plan suivant ; appuyez sur le titre pour l'ouvrir.

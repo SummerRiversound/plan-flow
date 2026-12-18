@@ -1,10 +1,11 @@
 import type { PluginServerContext } from '@getpaseo/plugin/server'
 import type { AgentTimelineItem } from '@getpaseo/protocol/agent-types'
-import { claudeAsk, designAsk } from './server/ask'
-import { type Failure, loadBoard, loadBoards, saveBoard } from './server/store'
+import { claudeAsk, designAsk, type Failed } from './server/ask'
+import { type Failure, loadBoard, loadBoards, saveBoard, takeIntro } from './server/store'
 import { afterTurn, type DesignCall, designNow, freshDesign, SETTLE_MS, type TurnDeps } from './server/turn'
+import { failureKindOf } from './shared/failure'
 import { PASEO_ENV } from './shared/host'
-import { boardRpc, boardsRpc } from './shared/rpc'
+import { boardRpc, boardsRpc, introRpc } from './shared/rpc'
 import { summaryOf } from './shared/view'
 
 // The session a design reads: this many of the newest timeline entries, whole turns.
@@ -36,7 +37,7 @@ export default function contribute(server: PluginServerContext) {
     queue.set(id, next)
     void next.finally(() => queue.get(id) === next && queue.delete(id))
   }
-  const failed = (reason: string | null): Failure | undefined => (reason === null ? undefined : { at: Date.now(), reason })
+  const failed = (f: Failed | null): Failure | undefined => (f === null ? undefined : { at: Date.now(), reason: f.error, kind: f.kind })
   const designed = (call: DesignCall | undefined, started: number): string =>
     call !== undefined && call.at >= started ? `, design ${call.result}${call.cost === undefined ? '' : ` ($${call.cost.toFixed(3)}, ${call.input} in)`}` : ''
 
@@ -82,7 +83,8 @@ export default function contribute(server: PluginServerContext) {
 
   server.handle(boardRpc, async ({ agentId }) => {
     const { board, savedAt, failure } = await loadBoard(agentId)
-    return { plan: board.plan.nodes.length === 0 ? null : board.plan, savedAt, failure: failure ?? null }
+    // A board saved before failures had kinds gets its kind from the words it kept.
+    return { plan: board.plan.nodes.length === 0 ? null : board.plan, savedAt, failure: failure === undefined ? null : { ...failure, kind: failure.kind ?? failureKindOf(failure.reason) } }
   })
 
   server.handle(boardsRpc, async () =>
@@ -93,6 +95,8 @@ export default function contribute(server: PluginServerContext) {
       })
       .sort((a, b) => b.savedAt - a.savedAt),
   )
+
+  server.handle(introRpc, async () => ({ show: await takeIntro(Date.now()) }))
 
   return () => {
     for (const t of resting.values()) clearTimeout(t)

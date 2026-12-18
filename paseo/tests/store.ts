@@ -35,3 +35,18 @@ test("the reason the last model call failed is kept with the board, and a later 
   await saveBoard('e', titled('E'), 5, null)
   assert.equal((await loadBoard('e')).failure, undefined)
 })
+
+test('the plugin introduces itself once on a daemon that has never planned, and never where boards are kept', async () => {
+  const fresh = await mkdtemp(join(tmpdir(), 'plan-flow-intro-'))
+  process.env.PASEO_HOME = fresh
+  // A second copy of the store, which reads its Paseo home when it loads.
+  const again = '../server/store?fresh'
+  const first = (await import(again)) as typeof import('../server/store')
+  assert.deepEqual(await Promise.all([first.takeIntro(1), first.takeIntro(1)]), [true, false])
+  assert.equal(await first.takeIntro(2), false)
+
+  // This file's daemon already keeps boards from the tests above.
+  process.env.PASEO_HOME = home
+  const { takeIntro } = await import('../server/store')
+  assert.equal(await takeIntro(3), false)
+})

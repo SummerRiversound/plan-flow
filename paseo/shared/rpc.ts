@@ -1,5 +1,6 @@
 import { defineRpc } from '@getpaseo/plugin'
 import { z } from 'zod'
+import { FAILURE_KINDS } from './failure'
 
 const node = z.object({
   id: z.string(),
@@ -27,12 +28,16 @@ const plan = z.object({
   expected: z.array(z.string()).optional(),
 })
 
+const failure = z.object({ at: z.number(), reason: z.string(), kind: z.enum(FAILURE_KINDS) })
+export type BoardFailure = z.infer<typeof failure>
+
 // The board one agent's panel draws; null until the planner has looked at that agent.
-// `failure`: why the newest model call for it gave no answer (a usage limit, a sign-in), until one answers.
+// `failure`: why the newest model call for it gave no answer (a usage limit, a sign-in), until one answers:
+// the words Claude Code gave and their kind, which the panel explains.
 export const boardRpc = defineRpc({
   name: 'board.read',
   input: z.object({ agentId: z.string() }),
-  output: z.object({ plan: plan.nullable(), savedAt: z.number().nullable(), failure: z.object({ at: z.number(), reason: z.string() }).nullable() }),
+  output: z.object({ plan: plan.nullable(), savedAt: z.number().nullable(), failure: failure.nullable() }),
 })
 
 // One line per agent with a plan, newest first: what the pills above the composers and the
@@ -52,4 +57,11 @@ export const boardsRpc = defineRpc({
       open: z.boolean(),
     }),
   ),
+})
+
+// Whether this client introduces the plugin: true once per daemon, while it has never planned.
+export const introRpc = defineRpc({
+  name: 'intro.take',
+  input: z.object({}),
+  output: z.object({ show: z.boolean() }),
 })

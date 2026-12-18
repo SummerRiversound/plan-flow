@@ -6,7 +6,9 @@ import { Pressable, ScrollView, Text, View } from 'react-native'
 import { z } from 'zod'
 import type { Plan } from '../shared/types'
 import { type AgentState, type Folds, type Now, type ViewAxis, type ViewItem, type ViewStep, axisOf, headOf, nowOf } from '../shared/view'
+import type { BoardFailure } from '../shared/rpc'
 import { useBoard } from './boards'
+import { fontScaleOf } from './font'
 import { MARK_SIZE, StatusMark } from './mark'
 import { Appear, Collapse, Fill, Turn, useReducedMotion } from './motion'
 import { messages } from './messages'
@@ -29,16 +31,17 @@ type Ctx = { theme: PluginTheme; s: Styles; t: T; live: boolean; compact: boolea
 
 const stylesOf = (theme: PluginTheme, compact: boolean) => {
   const c = theme.colors
+  const f = fontScaleOf(theme)
   return {
     screen: { flex: 1, backgroundColor: c.surface0 },
     content: { padding: compact ? 12 : 16, gap: 0 },
-    title: { color: c.foreground, fontSize: 15, fontWeight: '700' as const },
-    goal: { color: c.foregroundMuted, fontSize: 13, marginTop: 2 },
-    text: { color: c.foreground, fontSize: 13, lineHeight: 19 },
-    strong: { color: c.foreground, fontSize: 13, lineHeight: 19, fontWeight: '600' as const },
-    dim: { color: c.foregroundMuted, fontSize: 13, lineHeight: 19 },
-    small: { color: c.foregroundMuted, fontSize: 12, lineHeight: 17 },
-    link: { color: c.accent, fontSize: 12, lineHeight: 17 },
+    title: { color: c.foreground, fontSize: f(15), fontWeight: '700' as const },
+    goal: { color: c.foregroundMuted, fontSize: f(13), marginTop: 2 },
+    text: { color: c.foreground, fontSize: f(13), lineHeight: f(19) },
+    strong: { color: c.foreground, fontSize: f(13), lineHeight: f(19), fontWeight: '600' as const },
+    dim: { color: c.foregroundMuted, fontSize: f(13), lineHeight: f(19) },
+    small: { color: c.foregroundMuted, fontSize: f(12), lineHeight: f(17) },
+    link: { color: c.accent, fontSize: f(12), lineHeight: f(17) },
     head: { paddingBottom: 12, marginBottom: 12, borderBottomWidth: 1, borderBottomColor: c.border },
     track: { flex: 1, height: 5, borderRadius: 3, backgroundColor: c.surface2, overflow: 'hidden' as const },
     fill: { height: 5, backgroundColor: c.statusSuccess },
@@ -50,8 +53,15 @@ const stylesOf = (theme: PluginTheme, compact: boolean) => {
     indent: { paddingLeft: MARK_SIZE + 8 },
     together: { borderLeftWidth: 2, borderLeftColor: c.surface2, paddingLeft: 8, marginVertical: 2 },
     stem: { width: 1, height: 12, backgroundColor: c.border, alignSelf: 'center' as const },
-    tag: { color: c.foregroundMuted, fontSize: 11, borderWidth: 1, borderColor: c.border, borderRadius: 10, paddingHorizontal: 6, overflow: 'hidden' as const },
+    tag: { color: c.foregroundMuted, fontSize: f(11), borderWidth: 1, borderColor: c.border, borderRadius: 10, paddingHorizontal: 6, overflow: 'hidden' as const },
     expected: { borderWidth: 1, borderStyle: 'dashed' as const, borderColor: c.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
+    // A message that fills the panel: no plan yet, or the plan could not be read.
+    notice: { alignItems: 'center' as const, gap: 8, paddingVertical: compact ? 24 : 40, paddingHorizontal: 8 },
+    noticeTitle: { color: c.foreground, fontSize: f(13), lineHeight: f(19), fontWeight: '600' as const, textAlign: 'center' as const },
+    noticeText: { color: c.foregroundMuted, fontSize: f(12), lineHeight: f(17), textAlign: 'center' as const, maxWidth: 360 },
+    button: { minHeight: 44, minWidth: 120, paddingHorizontal: 16, borderWidth: 1, borderColor: c.border, borderRadius: 8, backgroundColor: c.surface1, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: 4 },
+    buttonText: { color: c.foreground, fontSize: f(13), fontWeight: '600' as const },
+    stalled: { borderWidth: 1, borderColor: c.statusWarning, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, marginBottom: 12, gap: 4 },
   }
 }
 
@@ -167,6 +177,7 @@ function StageCard({ stage, ctx }: { stage: ViewStep; ctx: Ctx }) {
 }
 
 // Stages that run together: side by side under one bracket, or stacked with a label on a narrow screen.
+// No bracket closes them below: cards of different heights would leave its corner hanging in the air.
 function Split({ stages, ctx }: { stages: readonly ViewStep[]; ctx: Ctx }) {
   const c = ctx.theme.colors
   if (ctx.compact || stages.length > SIDE_BY_SIDE) {
@@ -192,7 +203,6 @@ function Split({ stages, ctx }: { stages: readonly ViewStep[]; ctx: Ctx }) {
           </View>
         ))}
       </View>
-      <View style={[bracket, { borderBottomWidth: 1, borderBottomLeftRadius: 6, borderBottomRightRadius: 6 }]} />
     </View>
   )
 }
@@ -275,9 +285,26 @@ function Head({ plan, now, ctx }: { plan: Plan; now: Now; ctx: Ctx }) {
   )
 }
 
-// Why the plan stopped changing: the newest model call gave no answer (a usage limit, a sign-in).
-function Stalled({ reason, ctx }: { reason: string; ctx: Ctx }) {
-  return <Text style={[ctx.s.small, { color: ctx.theme.colors.statusWarning, marginBottom: 8 }]} accessibilityRole="alert">{ctx.t('stalled', { reason })}</Text>
+// Why the plan stopped changing: the newest model call gave no answer. What it means and what to do
+// in the person's language, then the words Claude Code or the system gave, as they came.
+function Stalled({ failure, ctx }: { failure: BoardFailure; ctx: Ctx }) {
+  return (
+    <View style={ctx.s.stalled} accessibilityRole="alert">
+      <Text style={[ctx.s.small, { color: ctx.theme.colors.statusWarning }]}>{ctx.t(`failure.${failure.kind}`)}</Text>
+      <Text style={ctx.s.small} numberOfLines={3}>{failure.reason}</Text>
+    </View>
+  )
+}
+
+// No plan to draw: what the panel is for and when a plan appears, or that background agents get none.
+function Empty({ background, ctx }: { background: boolean; ctx: Ctx }) {
+  return (
+    <View style={ctx.s.notice}>
+      <Icon name="ListTree" size={28} color={ctx.theme.colors.foregroundMuted} />
+      <Text style={ctx.s.noticeTitle} accessibilityRole="header">{ctx.t('emptyTitle')}</Text>
+      <Text style={ctx.s.noticeText}>{ctx.t(background ? 'background' : 'empty')}</Text>
+    </View>
+  )
 }
 
 export function PlanPanel({ theme, layout, params, tab }: PluginAgentPanelProps) {
@@ -286,6 +313,7 @@ export function PlanPanel({ theme, layout, params, tab }: PluginAgentPanelProps)
   const [folds, setFolds] = useTabState<Folds>(tab, foldsSchema, {})
   const status = useAgent(params.agentId, a => a.status) ?? 'idle'
   const attentionReason = useAgent(params.agentId, a => a.attentionReason) ?? null
+  const background = useAgent(params.agentId, a => a.background) ?? false
   const agent: AgentState = { status, attentionReason }
   const s = useMemo(() => stylesOf(theme, layout.compact), [theme, layout.compact])
   const plan = q.data?.plan ?? null
@@ -315,17 +343,22 @@ export function PlanPanel({ theme, layout, params, tab }: PluginAgentPanelProps)
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.content}>
       {q.isError ? (
-        <View style={{ gap: 8 }}>
-          <Text style={s.text}>{t('failed')}</Text>
-          <Pressable accessibilityRole="button" hitSlop={PRESS_SLOP} onPress={() => void q.refetch()}>
-            <Text style={s.link}>{t('retry')}</Text>
+        <View style={s.notice}>
+          <Icon name="CircleX" size={28} color={theme.colors.statusDanger} />
+          <Text style={s.noticeTitle} accessibilityRole="header">{t('failed')}</Text>
+          {q.error.message === '' ? null : <Text style={s.noticeText} numberOfLines={3}>{q.error.message}</Text>}
+          <Pressable accessibilityRole="button" onPress={() => void q.refetch()} style={({ pressed }) => [s.button, { opacity: pressed ? 0.7 : 1 }]}>
+            <Text style={s.buttonText}>{t('retry')}</Text>
           </Pressable>
         </View>
       ) : plan === null || now === null ? (
-        failure === null ? <Text style={s.dim}>{t('empty')}</Text> : <Stalled reason={failure.reason} ctx={ctx} />
+        <>
+          {failure === null ? null : <Stalled failure={failure} ctx={ctx} />}
+          <Empty background={background} ctx={ctx} />
+        </>
       ) : (
         <>
-          {failure === null ? null : <Stalled reason={failure.reason} ctx={ctx} />}
+          {failure === null ? null : <Stalled failure={failure} ctx={ctx} />}
           <Head plan={plan} now={now} ctx={ctx} />
           <Axis axis={axisOf(plan, folds)} ctx={ctx} />
         </>

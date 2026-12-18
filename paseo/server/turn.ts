@@ -37,10 +37,10 @@ export type TurnDeps = {
 // The design runs before the next turn's look, so no look lands between the board it read and its ops.
 // `settles`: the turn did work on a plan and no design followed it, so one is due once the agent rests.
 // `failure`: why this turn's model call gave no answer, for the panel; null once a call answers.
-export const afterTurn = async (board: Board, state: DesignState, turn: readonly AgentTimelineItem[], deps: TurnDeps): Promise<{ board: Board; design: DesignState; looked: number | null; settles: boolean; failure: string | null }> => {
+export const afterTurn = async (board: Board, state: DesignState, turn: readonly AgentTimelineItem[], deps: TurnDeps): Promise<{ board: Board; design: DesignState; looked: number | null; settles: boolean; failure: Failed | null }> => {
   const seen = await look(board, turn, deps.look, deps.now())
   const r = 'error' in seen ? null : seen
-  const failure = 'error' in seen ? seen.error : null
+  const failure = 'error' in seen ? seen : null
   let next = r?.board ?? board
   // Work is a call Claude ran; a prompt from another agent or a task's notice comes as a call but is news.
   const worked = happenedFrom(turn).some(h => h.kind === 'tool')
@@ -55,7 +55,7 @@ export const afterTurn = async (board: Board, state: DesignState, turn: readonly
 }
 
 // The design asked now, within the agent's budget: it reads the session's log and reshapes the plan.
-export const designNow = async (board: Board, state: DesignState, deps: TurnDeps): Promise<{ board: Board; design: DesignState; failure: string | null }> => {
+export const designNow = async (board: Board, state: DesignState, deps: TurnDeps): Promise<{ board: Board; design: DesignState; failure: Failed | null }> => {
   let next = board
   let design = state
   const at = deps.now()
@@ -67,7 +67,7 @@ export const designNow = async (board: Board, state: DesignState, deps: TurnDeps
   const ms = deps.now() - at
   if ('error' in p) {
     design = { ...design, owed: true }
-    return { board: next, design: record({ at, ms, result: 'no answer', error: p.error }), failure: p.error }
+    return { board: next, design: record({ at, ms, result: 'no answer', error: p.error }), failure: p }
   }
   const ran = runDesign(next, p.text, deps.now())
   next = ran.board

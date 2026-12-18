@@ -42,7 +42,7 @@ test('ops the board refuses are skipped and the rest still land', async () => {
 })
 
 test('a planner that gives no answer leaves the board alone and passes on why', async () => {
-  assert.deepEqual(await look(emptyBoard(), turn, async () => ({ error: 'weekly limit' }), 1_000), { error: 'weekly limit' })
+  assert.deepEqual(await look(emptyBoard(), turn, async () => ({ error: 'weekly limit', kind: 'usage_limit' as const }), 1_000), { error: 'weekly limit', kind: 'usage_limit' })
 })
 
 test('a turn with nothing the planner hears does not call it', async () => {

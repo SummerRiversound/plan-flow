@@ -7,10 +7,24 @@ import type { Plan, PlanInput, PlanResult } from '../paseo/shared/plan'
 import { addNodes, nextStep, updateNodes } from '../paseo/shared/plan'
 import type { Language } from '../paseo/shared/i18n'
 import { language, t } from '../paseo/shared/i18n'
+import { DE } from './scenarios.de'
 import { EN } from './scenarios.en'
+import { ES } from './scenarios.es'
+import { FR } from './scenarios.fr'
+import { JA } from './scenarios.ja'
+import { PT_BR } from './scenarios.pt-BR'
+import { ZH_CN } from './scenarios.zh-CN'
+import { ZH_TW } from './scenarios.zh-TW'
 
-// A demo's words in the session's language: Korean as written here, else from the English table.
-const tr = (ko: string): string => (language() === 'ko' ? ko : (EN[ko] ?? ko))
+// The demos' words per language, each keyed by the Korean written in this file.
+export const DEMO_WORDS: Record<Exclude<Language, 'ko'>, Record<string, string>> = { en: EN, ja: JA, 'zh-CN': ZH_CN, 'zh-TW': ZH_TW, es: ES, 'pt-BR': PT_BR, de: DE, fr: FR }
+
+// A demo's words in the session's language: Korean as written here, else from that language's table.
+const tr = (ko: string): string => {
+  const l = language()
+  return l === 'ko' ? ko : (DEMO_WORDS[l][ko] ?? EN[ko] ?? ko)
+}
+const trN = (ko: string, n: number): string => tr(ko).replace('{n}', String(n))
 
 // `folded` draws the band folded to its title and progress lines.
 export type Frame = { label: string; board: Board; activity: Activity; now: number; folded?: boolean }
@@ -75,11 +89,7 @@ const LOGIN = (): PlanInput[] => [
 const login = (): Board => steps(ok(setBoard(emptyBoard(), tr('로그인 기능 추가'), LOGIN(), undefined, 0)), 4, 1_000)
 
 const long = (): Board => {
-  const ko = language() === 'ko'
-  const many = Array.from({ length: 14 }, (_, i) => ({
-    title: ko ? `${i + 1}단계 작업` : `Step ${i + 1}`,
-    detail: ko ? `${i + 1}번째 파일을 새 형식으로 옮기고 테스트를 돌리기` : `Move file ${i + 1} to the new format and run the tests`,
-  }))
+  const many = Array.from({ length: 14 }, (_, i) => ({ title: trN('{n}단계 작업', i + 1), detail: trN('{n}번째 파일을 새 형식으로 옮기고 테스트를 돌리기', i + 1) }))
 
   return steps(ok(setBoard(emptyBoard(), tr('긴 계획'), many, undefined, 0)), 8, 1_000)
 }

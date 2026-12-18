@@ -32,6 +32,8 @@ export const EN: Record<string, string> = {
   '운영 배포 버튼은 사용자가 직접 눌러요': 'You press the production deploy button yourself',
   '로그인 기능 추가': 'Add sign-in',
   '긴 계획': 'A long plan',
+  '{n}단계 작업': 'Step {n}',
+  '{n}번째 파일을 새 형식으로 옮기고 테스트를 돌리기': 'Move file {n} to the new format and run the tests',
   '버그 수정': 'Fix a bug',
   재현: 'Reproduce',
   고치기: 'Fix',

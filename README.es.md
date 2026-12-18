@@ -17,6 +17,12 @@ En el prompt de una sesión de Claude Code:
 
 Después pide a Claude cualquier tarea de más de un par de pasos. En pocos segundos aparece un plan sobre el prompt que sigue el trabajo a medida que avanza. Escribe `/flow` para abrir el diagrama de flujo.
 
+## Plugin de Paseo
+
+Desde la 0.3.0, Plan Flow también es un plugin de [Paseo](https://paseo.sh). Mantiene un tablero de plan en vivo para cada agente, así que puedes pasar de un agente a otro y seguir viendo en qué punto está cada uno: un panel del plan que abres desde la píldora de Plan Flow sobre el campo de mensaje de un agente o desde el Explorer, y un contador de pasos hechos en la fila del espacio de trabajo.
+
+Para instalarlo, abre la lista de plugins de Paseo y busca "Plan Flow". Necesita Paseo 0.17.5 o posterior y el comando `claude` con la sesión iniciada en la máquina que ejecuta el daemon de Paseo. [La presentación del plugin](paseo/OVERVIEW.es.md) dice qué envía y cuánto cuesta.
+
 ## Qué ves
 
 - **El árbol sobre el prompt.** El título del plan, una línea tenue sobre para qué es el trabajo y una barra de progreso; después, las etapas con sus tareas. El paso en curso va en negrita y muestra una frase sobre qué hace y por qué. Cuando Claude te espera (una pregunta, un permiso, o un turno que terminó con trabajo pendiente y sin agentes, workflows ni shells en segundo plano todavía en marcha; mientras corren, la línea lo dice en texto normal), aparece un `● Esperando tu respuesta` azul violeta bajo la barra de progreso y el paso en curso toma el mismo color. Las etapas terminadas se pliegan a una línea, y el árbol se limita a 10 filas alrededor del paso actual, así que nunca empuja tu conversación fuera de la vista. Pulsa el título (`▴`) para reducirlo al título, esa línea y la barra de progreso, y otra vez (`▾`) para abrirlo. `Diagrama ▸` a la derecha abre el cajón. Cuando el plan termina, el árbol se pliega a su título, esa línea y la barra de progreso completa, y se queda hasta que empieza el siguiente plan; pulsa el título para abrirlo.

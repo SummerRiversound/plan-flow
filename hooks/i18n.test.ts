@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import { LANGUAGES, pickLanguage, setLanguage, t } from '../paseo/shared/i18n'
 import { shots, shotText } from './snapshot'
-import { demoList, scenarios } from './scenarios'
+import { DEMO_WORDS, demoList, scenarios } from './scenarios'
 import { cells } from './width'
 
 test('the language is the option, else Claude Code language setting, else the locale, else English', () => {
@@ -73,11 +73,26 @@ test('in English every view and demo reads without Hangul and fits its width', (
   }
 })
 
+test('every language has a word for each English demo word', () => {
+  const english = Object.keys(DEMO_WORDS.en).sort()
+  for (const [language, words] of Object.entries(DEMO_WORDS)) {
+    expect(`${language} ${Object.keys(words).sort().join('|')}`).toBe(`${language} ${english.join('|')}`)
+    for (const [ko, word] of Object.entries(words)) expect(`${language} ${ko} ${word.includes('{n}')}`).toBe(`${language} ${ko} ${ko.includes('{n}')}`)
+  }
+})
+
 for (const language of LANGUAGES) {
-  test(`in ${language} every view fits its width`, () => {
+  test(`in ${language} every view fits its width${language === 'ko' ? '' : ' and every demo reads without Hangul'}`, () => {
     try {
       setLanguage(language)
-      for (const s of shots()) for (const l of shotText(s).split('\n')) expect(`${s.key} ${cells(l)}`).toBe(`${s.key} ${Math.min(cells(l), s.width)}`)
+      for (const s of shots()) {
+        for (const l of shotText(s).split('\n')) expect(`${s.key} ${cells(l)}`).toBe(`${s.key} ${Math.min(cells(l), s.width)}`)
+        if (language !== 'ko') expect(`${s.key}\n${shotText(s)}`).not.toMatch(/[가-힣]/)
+      }
+      if (language !== 'ko') {
+        expect(demoList()).not.toMatch(/[가-힣]/)
+        for (const sc of scenarios()) for (const f of sc.frames) expect(f.label).not.toMatch(/[가-힣]/)
+      }
     } finally {
       setLanguage('ko')
     }

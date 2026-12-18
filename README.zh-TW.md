@@ -19,7 +19,9 @@
 
 ## Paseo 外掛
 
-從 0.3.0 起，Plan Flow 也是一個 [Paseo](https://paseo.sh) 外掛。它為每個代理維護一塊即時計畫板，即使在許多代理之間來回切換，也能看清每一個進行到哪裡：從代理輸入框上方的 Plan Flow 膠囊或檔案總管（Explorer）開啟的計畫面板，以及工作區列上已完成步驟的計數。
+從 0.3.0 起，Plan Flow 也是一個 [Paseo](https://paseo.sh) 外掛。它為每個代理維護一塊即時計畫板，即使在許多代理之間來回切換，也能看清每一個進行到哪裡：計畫面板（計畫還有未完成的工作時可從代理輸入框上方的 Plan Flow 膠囊開啟，任何時候都可從檔案總管（Explorer）或 Command Center 的「開啟 Plan Flow」開啟），以及工作區列上已完成步驟的計數。
+
+![Paseo 檔案總管中的 Plan Flow 面板、旁邊的代理對話、輸入框上方的膠囊和工作區列上的進度](paseo/assets/desk.png)
 
 安裝時，開啟 Paseo 的外掛清單並搜尋「Plan Flow」。需要 Paseo 0.17.5 或更新版本，並且執行 Paseo 守護程式的機器上要有已登入的 `claude` 指令。它會傳送什麼、花費多少，見[外掛概覽](paseo/OVERVIEW.zh-TW.md)。
 

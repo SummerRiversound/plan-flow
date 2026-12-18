@@ -19,7 +19,9 @@
 
 ## Paseo 插件
 
-从 0.3.0 起，Plan Flow 也是一个 [Paseo](https://paseo.sh) 插件。它为每个智能体维护一块实时计划板，即使在许多智能体之间来回切换，也能看清每一个进行到了哪里：从智能体输入框上方的 Plan Flow 胶囊或资源管理器（Explorer）打开的计划面板，以及工作区行上已完成步骤的计数。
+从 0.3.0 起，Plan Flow 也是一个 [Paseo](https://paseo.sh) 插件。它为每个智能体维护一块实时计划板，即使在许多智能体之间来回切换，也能看清每一个进行到了哪里：计划面板（计划还有未完成的工作时可从智能体输入框上方的 Plan Flow 胶囊打开，任何时候都可从资源管理器（Explorer）或 Command Center 的“打开 Plan Flow”打开），以及工作区行上已完成步骤的计数。
+
+![Paseo 资源管理器中的 Plan Flow 面板、旁边的智能体对话、输入框上方的胶囊和工作区行上的进度](paseo/assets/desk.zh-CN.png)
 
 安装时，打开 Paseo 的插件列表并搜索“Plan Flow”。需要 Paseo 0.17.5 或更高版本，并且运行 Paseo 守护进程的机器上要有已登录的 `claude` 命令。它会发送什么、花费多少，见[插件概览](paseo/OVERVIEW.zh-CN.md)。
 

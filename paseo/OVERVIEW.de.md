@@ -4,7 +4,7 @@ Plan Flow führt für jeden Agenten ein Live-Planboard. Das Board zeigt, wofür 
 
 ## Was du siehst
 
-- **Das Plan-Panel.** Öffne es über die Plan-Flow-Pille über dem Eingabefeld eines Agenten oder über den Explorer. Jede Etappe ist eine Karte, die mit einer Linie an die nächste anschließt; Etappen, die gleichzeitig laufen, stehen nebeneinander. Die Etappe, an der der Agent ist, ist offen, fertige Etappen sind eingeklappt, und ein Fortschrittsbalken zählt die erledigten Schritte.
+- **Das Plan-Panel.** Öffne es über die Plan-Flow-Pille über dem Eingabefeld eines Agenten, solange sein Plan offene Arbeit hat, und jederzeit über den Explorer oder mit „Plan Flow öffnen“ im Command Center. Bis zum ersten Plan sagt das Panel, wann einer erscheint. Jede Etappe ist eine Karte, die mit einer Linie an die nächste anschließt; Etappen, die gleichzeitig laufen, stehen nebeneinander. Die Etappe, an der der Agent ist, ist offen, fertige Etappen sind eingeklappt, und ein Fortschrittsbalken zählt die erledigten Schritte.
 - **Zu prüfende Schritte.** Ein Schritt, der auf dich wartet (eine Entscheidung, etwas zum Ausprobieren auf einem Gerät, eine Freigabe), ist als zu prüfen markiert und wird oben im Panel gezählt.
 - **Eine Zahl in der Zeile des Arbeitsbereichs.** Ein Arbeitsbereich, dessen Agent einen unfertigen Plan hat, zeigt, wie viele seiner Schritte erledigt sind, etwa `3/8`.
 
@@ -32,7 +32,7 @@ Eine Frage, ein Gespräch oder eine Aufgabe mit nur einem Schritt lassen das Boa
 ## Einschränkungen
 
 - Ohne den Befehl `claude` auf dem Daemon-Rechner wird kein Plan gezeichnet.
-- Wenn ein Modellaufruf keine Antwort liefert, etwa weil das Konto ein Nutzungslimit erreicht hat, zeigt das Panel den Grund, den Claude Code genannt hat, und behält den letzten Plan, bis ein Aufruf antwortet. Nach drei fehlgeschlagenen Aufrufen in Folge auf einem Konto pausieren dessen Aufrufe für 15 Minuten.
+- Wenn ein Modellaufruf keine Antwort liefert, etwa weil das Konto ein Nutzungslimit erreicht hat, sagt das Panel, was schiefging und was zu tun ist, etwa Claude Code installieren oder warten, bis das Limit zurückgesetzt ist, zeigt darunter den Grund, den Claude Code genannt hat, und behält den letzten Plan, bis ein Aufruf antwortet. Nach drei fehlgeschlagenen Aufrufen in Folge auf einem Konto pausieren dessen Aufrufe für 15 Minuten.
 - Hintergrund-Agenten bekommen keinen Plan.
 - Ein Aufruf zum Neuformen liest die neuesten 2.000 Einträge der Zeitleiste einer Sitzung, daher werden die ältesten Züge einer sehr langen Sitzung nicht gelesen.
 - Der Plan folgt der Sprache, in der du schreibst.

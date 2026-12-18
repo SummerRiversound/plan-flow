@@ -19,7 +19,9 @@ Bitte Claude dann um eine beliebige Aufgabe, die mehr als ein paar Schritte brau
 
 ## Paseo-Plugin
 
-Seit 0.3.0 gibt es Plan Flow auch als [Paseo](https://paseo.sh)-Plugin. Es führt für jeden Agenten ein Live-Planboard, sodass du zwischen vielen Agenten wechseln kannst und trotzdem siehst, wo jeder steht: ein Plan-Panel, das du über die Plan-Flow-Pille über dem Eingabefeld eines Agenten oder über den Explorer öffnest, und die Zahl der erledigten Schritte in der Zeile des Arbeitsbereichs.
+Seit 0.3.0 gibt es Plan Flow auch als [Paseo](https://paseo.sh)-Plugin. Es führt für jeden Agenten ein Live-Planboard, sodass du zwischen vielen Agenten wechseln kannst und trotzdem siehst, wo jeder steht: ein Plan-Panel, das du über die Plan-Flow-Pille über dem Eingabefeld eines Agenten öffnest, solange sein Plan offene Arbeit hat, und jederzeit über den Explorer oder mit „Plan Flow öffnen“ im Command Center, und die Zahl der erledigten Schritte in der Zeile des Arbeitsbereichs.
+
+![Das Plan-Flow-Panel im Explorer von Paseo neben dem Chat des Agenten, mit der Pille über dem Eingabefeld und der Zahl in der Zeile des Arbeitsbereichs](paseo/assets/desk.png)
 
 Zum Installieren öffne die Plugin-Liste von Paseo und suche nach „Plan Flow“. Es braucht Paseo 0.17.5 oder neuer und einen angemeldeten Befehl `claude` auf dem Rechner, auf dem der Paseo-Daemon läuft. [Die Übersicht des Plugins](paseo/OVERVIEW.de.md) sagt, was es sendet und was es kostet.
 

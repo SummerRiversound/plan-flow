@@ -19,7 +19,9 @@ Then ask Claude for any task that takes more than a couple of steps. A plan appe
 
 ## Paseo plugin
 
-Since 0.3.0, Plan Flow is also a [Paseo](https://paseo.sh) plugin. It keeps a live plan board for each agent, so you can switch between many agents and still see where each one stands: a plan panel you open from the Plan Flow pill above an agent's composer or from the Explorer, and a count of finished steps on the workspace row.
+Since 0.3.0, Plan Flow is also a [Paseo](https://paseo.sh) plugin. It keeps a live plan board for each agent, so you can switch between many agents and still see where each one stands: a plan panel you open from the Plan Flow pill above an agent's composer while its plan has work left, or at any time from the Explorer or with Open Plan Flow in the Command Center, and a count of finished steps on the workspace row.
+
+![The Plan Flow panel in Paseo's Explorer, beside the agent's chat, with the pill above the composer and the count on the workspace row](paseo/assets/desk.png)
 
 To install it, open Paseo's plugin list and search for "Plan Flow". It needs Paseo 0.17.5 or later and a signed-in `claude` command on the machine that runs the Paseo daemon. [The plugin's overview](paseo/OVERVIEW.md) says what it sends and what it costs.
 

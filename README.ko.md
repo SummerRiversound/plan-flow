@@ -19,7 +19,9 @@ Claude Code 세션의 입력창에서:
 
 ## Paseo 플러그인
 
-0.3.0부터 Plan Flow는 [Paseo](https://paseo.sh) 플러그인으로도 나와요. 에이전트마다 실시간 계획판을 유지해서, 여러 에이전트를 오가도 각 에이전트가 어디까지 왔는지 볼 수 있어요. 에이전트 입력창 위의 Plan Flow 필이나 Explorer에서 여는 계획 패널, 그리고 워크스페이스 행에 끝난 단계 수가 보여요.
+0.3.0부터 Plan Flow는 [Paseo](https://paseo.sh) 플러그인으로도 나와요. 에이전트마다 실시간 계획판을 유지해서, 여러 에이전트를 오가도 각 에이전트가 어디까지 왔는지 볼 수 있어요. 계획에 남은 일이 있는 동안에는 에이전트 입력창 위의 Plan Flow 필에서, 언제든 Explorer나 Command Center의 Plan Flow 열기에서 여는 계획 패널, 그리고 워크스페이스 행에 끝난 단계 수가 보여요.
+
+![Paseo Explorer의 Plan Flow 패널, 옆의 에이전트 대화, 입력창 위 필과 워크스페이스 행의 진행 수](paseo/assets/desk.ko.png)
 
 설치하려면 Paseo의 플러그인 목록을 열고 "Plan Flow"를 검색하세요. Paseo 0.17.5 이상과, Paseo 데몬을 실행하는 컴퓨터에 로그인된 `claude` 명령이 필요해요. 무엇을 보내고 비용이 얼마나 드는지는 [플러그인 소개](paseo/OVERVIEW.ko.md)에 있어요.
 

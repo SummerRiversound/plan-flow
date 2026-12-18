@@ -4,7 +4,7 @@ O Plan Flow mantém um quadro de plano ao vivo para cada agente. O quadro mostra
 
 ## O que você vê
 
-- **O painel do plano.** Abra pela pílula do Plan Flow acima do campo de mensagem de um agente, ou pelo Explorer. Cada etapa é um cartão ligado ao próximo por uma linha; etapas que andam ao mesmo tempo ficam lado a lado. A etapa em que o agente está fica aberta, as concluídas se recolhem e uma barra de progresso conta as etapas concluídas.
+- **O painel do plano.** Abra pela pílula do Plan Flow acima do campo de mensagem de um agente enquanto o plano dele tiver trabalho pela frente, e a qualquer momento pelo Explorer ou por "Abrir o Plan Flow" no Command Center. Até o primeiro plano, o painel explica quando um aparece. Cada etapa é um cartão ligado ao próximo por uma linha; etapas que andam ao mesmo tempo ficam lado a lado. A etapa em que o agente está fica aberta, as concluídas se recolhem e uma barra de progresso conta as etapas concluídas.
 - **Etapas para conferir.** Uma etapa que espera por você (uma escolha, algo para testar em um dispositivo, uma aprovação) é marcada para conferir e contada no topo do painel.
 - **Uma contagem na linha do espaço de trabalho.** Um espaço de trabalho cujo agente tem um plano não concluído mostra quantas etapas já foram concluídas, como `3/8`.
 
@@ -32,7 +32,7 @@ Uma pergunta, uma conversa ou um trabalho de uma etapa só deixam o quadro como 
 ## Limitações
 
 - Sem o comando `claude` na máquina do daemon, nenhum plano é desenhado.
-- Quando uma chamada de modelo não dá resposta, por exemplo porque a conta atingiu um limite de uso, o painel mostra o motivo que o Claude Code deu e mantém o último plano até uma chamada responder. Depois de três chamadas seguidas com falha em uma conta, as chamadas dela pausam por 15 minutos.
+- Quando uma chamada de modelo não dá resposta, por exemplo porque a conta atingiu um limite de uso, o painel diz o que deu errado e o que fazer, como instalar o Claude Code ou esperar o limite ser renovado, mostra abaixo o motivo que o Claude Code deu e mantém o último plano até uma chamada responder. Depois de três chamadas seguidas com falha em uma conta, as chamadas dela pausam por 15 minutos.
 - Agentes em segundo plano não recebem plano.
 - Uma chamada para refazer o plano lê as 2.000 entradas mais recentes da linha do tempo de uma sessão, então os turnos mais antigos de uma sessão muito longa não são lidos.
 - O plano segue o idioma em que você escreve.

@@ -2,6 +2,14 @@
 
 All notable changes to this mod. Versions follow `version` in `.claude-plugin/plugin.json`; installed copies update when it changes.
 
+## 0.4.0 — 2026-12-18
+
+### Added
+
+- The tree, the drawer and the notices speak Japanese, Simplified and Traditional Chinese, Spanish, Brazilian Portuguese, German and French as well as English and Korean. Pick one with the `language` option; `auto` recognizes each of them in Claude Code's language setting and in the system locale.
+- The README comes in the same nine languages.
+- The Paseo plugin 0.2.0 shows its panel in those nine languages, following Paseo's own language, and its listing and overview are translated too.
+
 ## 0.3.0 — 2026-11-30
 
 ### Added

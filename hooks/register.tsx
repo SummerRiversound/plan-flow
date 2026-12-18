@@ -1117,11 +1117,12 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await resolveLanguage($, options.language)
     await $.command.register({ name: 'flow', description: t().command, immediate: true })
-    const saved = ((await $.store.get('plans')) ?? {}) as Saved
+    // A store that cannot be read starts the session fresh rather than skipping the rest of the start.
+    const saved = ((await $.store.get('plans').catch(() => undefined)) ?? {}) as Saved
     const mine = saved[await $.session.id()]
     // The name is PASEO_ENV in paseo/shared/host.ts, spelled out since $.env.get takes a literal.
     yielding = (await $.env.get('PLAN_FLOW_PASEO').catch(() => undefined)) === '1'
-    enabled = !yielding && ((((await $.store.get('enabled')) ?? {}) as Switches)[await $.session.id()]?.on ?? startOn)
+    enabled = !yielding && ((((await $.store.get('enabled').catch(() => undefined)) ?? {}) as Switches)[await $.session.id()]?.on ?? startOn)
     const plan = mine?.plan ?? emptyPlan()
     await update($, planAtom, () => plan)
     await update($, shelfAtom, () => mine?.shelf ?? [])

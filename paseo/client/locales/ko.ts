@@ -1,0 +1,43 @@
+import type { Messages } from './en'
+
+// The mod's Korean words are kept (동시에, 답변 기다림, 예상) so both surfaces read the same.
+export const ko: Messages = {
+  title: 'Plan Flow',
+  open: 'Plan Flow 열기',
+  loading: '계획을 불러오는 중…',
+  failed: '계획을 읽지 못했어요.',
+  retry: '다시 시도',
+  empty: '이 에이전트의 다음 턴이 끝나면 계획이 보여요.',
+  stalled: '계획을 갱신하지 못했어요: {{reason}}',
+  progress: '{{done}}/{{total}} · {{pct}}%',
+  progressLabel: '{{total}}단계 중 {{done}}단계 끝남',
+  now: {
+    running: '{{step}} 진행 중',
+    working: '작업 중',
+    turn: '답변 기다림 · {{step}}',
+    turnPlain: '답변 기다림',
+    permission: '권한 확인 기다림 · {{step}}',
+    permissionPlain: '권한 확인 기다림',
+    error: '오류로 멈춤 · {{step}}',
+    errorPlain: '오류로 멈춤',
+    done: '끝남',
+  },
+  checks_one: '확인할 것 {{count}}개',
+  checks_other: '확인할 것 {{count}}개',
+  running: '진행 중',
+  waiting: '답변 기다림',
+  together: '동시에',
+  expected: '예상',
+  finished: '끝난 일',
+  fold: '{{title}} 접기',
+  unfold: '{{title}} 펼치기',
+  status: {
+    completed: '완료',
+    in_progress: '진행 중',
+    pending: '대기',
+    blocked: '막힘',
+    skipped: '건너뜀',
+    needs_check: '확인 필요',
+  },
+  badge: '계획 {{total}}단계 중 {{done}}단계 끝남',
+}

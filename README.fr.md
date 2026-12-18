@@ -19,7 +19,9 @@ Demandez ensuite à Claude n'importe quelle tâche qui prend plus de quelques é
 
 ## Plugin Paseo
 
-Depuis la 0.3.0, Plan Flow est aussi un plugin [Paseo](https://paseo.sh). Il tient un tableau de plan en direct pour chaque agent, pour que vous puissiez passer d'un agent à l'autre et voir quand même où en est chacun : un panneau du plan que vous ouvrez depuis la pastille Plan Flow au-dessus du champ de saisie d'un agent ou depuis l'Explorer, et le nombre d'étapes terminées sur la ligne de l'espace de travail.
+Depuis la 0.3.0, Plan Flow est aussi un plugin [Paseo](https://paseo.sh). Il tient un tableau de plan en direct pour chaque agent, pour que vous puissiez passer d'un agent à l'autre et voir quand même où en est chacun : un panneau du plan que vous ouvrez depuis la pastille Plan Flow au-dessus du champ de saisie d'un agent tant que son plan a du travail en cours, ou à tout moment depuis l'Explorer ou avec « Ouvrir Plan Flow » dans le Command Center, et le nombre d'étapes terminées sur la ligne de l'espace de travail.
+
+![Le panneau Plan Flow dans l'Explorer de Paseo, à côté de la conversation de l'agent, avec la pastille au-dessus du champ de saisie et le nombre sur la ligne de l'espace de travail](paseo/assets/desk.png)
 
 Pour l'installer, ouvrez la liste des plugins de Paseo et cherchez « Plan Flow ». Il faut Paseo 0.17.5 ou plus récent et une commande `claude` connectée sur la machine qui exécute le daemon Paseo. [La présentation du plugin](paseo/OVERVIEW.fr.md) dit ce qu'il envoie et ce qu'il coûte.
 

@@ -6,8 +6,17 @@ export const ja: Messages = {
   loading: '計画を読み込んでいます…',
   failed: '計画を読み込めませんでした。',
   retry: '再試行',
-  empty: 'このエージェントの次のターンが終わると、計画が表示されます。',
-  stalled: '計画を更新できませんでした: {{reason}}',
+  emptyTitle: 'まだ計画はありません',
+  empty: 'このエージェントに複数ステップの作業を任せると、ターンの後に段階と進み具合がここに表示されます。質問や 1 ステップで終わる作業では計画は作られません。',
+  background: 'Plan Flow はバックグラウンドエージェントの計画を作りません。',
+  failure: {
+    not_installed: 'Plan Flow には、Paseo を動かしているマシンの Claude Code が必要です。そこにインストールしてサインインし、claude コマンドが動くようにしてください。',
+    signed_out: 'Paseo を動かしているマシンで Claude Code にサインインしていません。そこで claude を実行してサインインしてください。',
+    usage_limit: 'Claude アカウントが使用量の上限に達しました。上限がリセットされると計画の更新が再開します。',
+    timeout: 'モデルの応答に時間がかかりすぎました。次のターンの後にもう一度試します。',
+    paused: 'モデルの呼び出しが 3 回続けて失敗したため、Plan Flow は 15 分間呼び出しを止めています。',
+    other: '計画を更新できませんでした。次のターンの後にもう一度試します。',
+  },
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '{{total}} ステップ中 {{done}} ステップ完了',
   now: {
@@ -27,7 +36,7 @@ export const ja: Messages = {
   waiting: 'あなたの番',
   together: '並行',
   expected: '予定',
-  finished: '完了したこと',
+  finished: '結果',
   fold: '{{title}} を折りたたむ',
   unfold: '{{title}} を開く',
   status: {
@@ -39,4 +48,5 @@ export const ja: Messages = {
     needs_check: '要確認',
   },
   badge: '計画: {{total}} ステップ中 {{done}} ステップ完了',
+  intro: 'Plan Flow が有効になりました。エージェントに複数ステップの作業を任せると、Explorer に計画が表示されます。Command Center の「Plan Flow を開く」からいつでも開けます。',
 }

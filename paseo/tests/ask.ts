@@ -3,7 +3,9 @@ import { chmod, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { test } from 'node:test'
-import { accountEnvOf, answerOf, callGate, claudeAsk, designAsk, failureOf, plannerArgs } from '../server/ask'
+import { spawn } from 'node:child_process'
+import { accountEnvOf, answerOf, callGate, claudeAsk, designAsk, failureOf, plannerArgs, spawnFailure } from '../server/ask'
+import { failureKindOf } from '../shared/failure'
 
 // The top-level shape `claude -p --output-format json` printed in Claude Code 2.1.332, trimmed.
 const printed = (over: Record<string, unknown>) =>
@@ -55,6 +57,27 @@ test('a failed call names its reason: the exit code and the CLI\'s error line, o
   assert.equal(failureOf(0, 'not json', ''), 'exit 0: printed no answer')
 })
 
+test('a failure is sorted into a kind the panel explains: no claude command, a usage limit, a sign-in, a time-out, or something else', async () => {
+  // What Node gives when the daemon's PATH has no such command.
+  const missing = await new Promise<Error>(resolve => spawn('plan-flow-no-such-command').on('error', resolve))
+  assert.deepEqual(spawnFailure(missing), { error: 'spawn plan-flow-no-such-command ENOENT', kind: 'not_installed' })
+  assert.equal(spawnFailure(Object.assign(new Error('spawn claude EACCES'), { code: 'EACCES' })).kind, 'other')
+
+  assert.equal(failureKindOf("You've hit your weekly limit · resets Dec 21 at 8am"), 'usage_limit')
+  assert.equal(failureKindOf('Claude AI usage limit reached|1765000000'), 'usage_limit')
+  assert.equal(failureKindOf('Credit balance is too low'), 'usage_limit')
+  assert.equal(failureKindOf('Invalid API key · Please run /login'), 'signed_out')
+  assert.equal(failureKindOf('Not logged in · Please run /login'), 'signed_out')
+  assert.equal(failureKindOf('OAuth token has expired'), 'signed_out')
+  // Saved before failures had kinds: the words alone still tell a missing command and a time-out.
+  assert.equal(failureKindOf('spawn claude ENOENT'), 'not_installed')
+  assert.equal(failureKindOf('timed out after 90000 ms'), 'timeout')
+  assert.equal(failureKindOf('error: unknown option --safe-mode'), 'other')
+  // Words that only look like a missing command or a sign-in.
+  assert.equal(failureKindOf("ENOENT: no such file or directory, open '/repo/.claude/settings.json'"), 'other')
+  assert.equal(failureKindOf('The design input was empty while assigning steps'), 'other')
+})
+
 test('after three failed calls in a row an account pauses for 15 minutes, a failure after the pause pauses it again, and a success clears it', () => {
   let now = 0
   const gate = callGate(() => now)
@@ -90,14 +113,14 @@ test('a call that hit a usage limit gives the reason Claude Code printed, withou
   // The shape Claude Code 2.1.334 printed for an account past its weekly limit, trimmed.
   await fakeClaude(`printf '%s' '${JSON.stringify({ type: 'result', subtype: 'success', is_error: true, api_error_status: 429, result: LIMIT, total_cost_usd: 0, usage: {} }).replaceAll("'", "'\"'\"'")}'; exit 1`)
 
-  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: LIMIT })
-  assert.deepEqual(await designAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: LIMIT })
+  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: LIMIT, kind: 'usage_limit' })
+  assert.deepEqual(await designAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: LIMIT, kind: 'usage_limit' })
 })
 
-test('a call that prints no answer gives its stderr line, and a paused account gives the last reason without running claude', async () => {
+test('a call that prints no answer gives its stderr line, and a paused account says it paused, with the last reason, without running claude', async () => {
   await fakeClaude(`echo 'error: unknown option --safe-mode' >&2; exit 2`)
-  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: 'error: unknown option --safe-mode' })
+  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: 'error: unknown option --safe-mode', kind: 'other' })
 
   await fakeClaude(`printf '%s' '{"type":"result","is_error":false,"result":"[]","total_cost_usd":0,"usage":{}}'`)
-  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: 'error: unknown option --safe-mode' })
+  assert.deepEqual(await claudeAsk(tmpdir(), 'no-such-agent')('SYSTEM', 'PROMPT'), { error: 'error: unknown option --safe-mode', kind: 'paused' })
 })

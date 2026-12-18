@@ -76,6 +76,8 @@ let forkWait = 0
 let forkUsage = NO_USAGE
 // The mod's store, as the engine keeps it.
 const stored = new Map<string, unknown>()
+// Every store read throws while set: a store the session cannot read.
+let storeLocked = false
 
 // Toasts the plugin raised, newest last.
 const toasts: string[] = []
@@ -107,7 +109,11 @@ const engine = (on: On) => {
     return { turnId: e.turnId, index: e.index, ...stepAnswer } as never
   })
   stored.clear()
-  on('store.get', (_, e) => ({ value: stored.get(e.key) }))
+  storeLocked = false
+  on('store.get', (_, e) => {
+    if (storeLocked) throw new Error('store locked')
+    return { value: stored.get(e.key) }
+  })
   on('store.set', (_, e) => (stored.set(e.key, JSON.parse(JSON.stringify(e.value))), { value: undefined }))
   const open = new Set<string>()
   on('session.id', () => ({ value: 's1' }))
@@ -694,6 +700,17 @@ test('in a Paseo session the plan-flow Paseo plugin opened, the mod rests: no mo
   await theClock?.advance(1)
   await plannerIdle()
   expect(asked.length).toBe(0)
+})
+
+test('a store that cannot be read at the start still starts the session by its options: with enabled off it starts off', { options: { enabled: false, language: 'ko' } }, async ($, on) => {
+  engine(on)
+  storeLocked = true
+  await start($)
+  storeLocked = false
+  await $.prompt.submit({ text: '로그인 만들어줘', wait: false, origin: { kind: 'composer' } })
+  await plan($, PLAN)
+  expect(asked).toHaveLength(0)
+  expect(await flow($, 'on')).toMatch(/켰어요/)
 })
 
 test('with enabled off, a new session starts off until /flow on', { options: { enabled: false, language: 'ko' } }, async ($, on) => {

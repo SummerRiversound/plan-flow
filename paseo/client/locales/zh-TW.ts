@@ -6,8 +6,17 @@ export const zhTW: Messages = {
   loading: '正在載入計畫…',
   failed: '無法讀取計畫。',
   retry: '重試',
-  empty: '這個代理的下一輪結束後，計畫會顯示在這裡。',
-  stalled: '無法更新計畫：{{reason}}',
+  emptyTitle: '還沒有計畫',
+  empty: '交給這個代理一項多步驟的工作，這一輪結束後，階段和進度會顯示在這裡。提問或一步就能完成的工作不會產生計畫。',
+  background: 'Plan Flow 不為背景代理產生計畫。',
+  failure: {
+    not_installed: 'Plan Flow 需要執行 Paseo 的電腦上裝有 Claude Code。請在那台電腦上安裝並登入，讓 claude 指令可以使用。',
+    signed_out: '執行 Paseo 的電腦上的 Claude Code 尚未登入。請在那台電腦上執行 claude 並登入。',
+    usage_limit: 'Claude 帳號已達到用量上限。上限重設後，計畫會繼續更新。',
+    timeout: '模型回答逾時。下一輪結束後會再試一次。',
+    paused: '模型呼叫連續失敗三次，Plan Flow 已暫停呼叫 15 分鐘。',
+    other: '無法更新計畫。下一輪結束後會再試一次。',
+  },
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '共 {{total}} 步，已完成 {{done}} 步',
   now: {
@@ -27,7 +36,7 @@ export const zhTW: Messages = {
   waiting: '輪到你了',
   together: '並行',
   expected: '預計',
-  finished: '已完成',
+  finished: '結果',
   fold: '收合 {{title}}',
   unfold: '展開 {{title}}',
   status: {
@@ -39,4 +48,5 @@ export const zhTW: Messages = {
     needs_check: '待確認',
   },
   badge: '計畫：共 {{total}} 步，已完成 {{done}} 步',
+  intro: 'Plan Flow 已啟用。交給代理一項多步驟的工作，計畫就會顯示在 Explorer 中；也可以隨時透過 Command Center 的「開啟 Plan Flow」開啟。',
 }

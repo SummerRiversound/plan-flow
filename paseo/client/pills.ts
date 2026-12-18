@@ -1,3 +1,4 @@
+import type { PluginText } from '@getpaseo/plugin'
 import type { PluginButtonRegistration, PluginClientContext } from '@getpaseo/plugin/client'
 import { boardsRpc } from '../shared/rpc'
 import { LIST_POLL_MS } from './boards'
@@ -10,7 +11,7 @@ const cut = (s: string): string => (s.length > MAX_LABEL ? `${s.slice(0, MAX_LAB
 // One pill above each agent's composer: the step Claude is on and the progress, pressed to open
 // the panel. Hidden while the agent has no plan with work open, and after a failed read.
 export const contributePills = (client: PluginClientContext): (() => void) => {
-  const pills = new Map<string, PluginButtonRegistration<string>>()
+  const pills = new Map<string, PluginButtonRegistration<PluginText>>()
   const lifetime = new AbortController()
   let stopped = false
 
@@ -24,9 +25,10 @@ export const contributePills = (client: PluginClientContext): (() => void) => {
         workspaceId,
         agentId: agent.id,
         button: {
-          title: client.i18n.t(messages, 'open'),
+          // Messages, not strings, so the tooltip follows Paseo's language when it changes.
+          title: messages.message('open'),
           icon: 'ListTree',
-          label: client.i18n.t(messages, 'title'),
+          label: messages.message('title'),
           visible: false,
           behavior: { kind: 'action', onPress: () => client.openPanel('plan', { workspaceId, agentId: agent.id, location: 'explorer' }) },
         },

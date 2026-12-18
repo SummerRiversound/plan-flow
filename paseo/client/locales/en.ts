@@ -6,8 +6,17 @@ export const en = {
   loading: 'Loading the plan…',
   failed: 'Could not read the plan.',
   retry: 'Try again',
-  empty: "The plan appears after this agent's next turn.",
-  stalled: 'The plan could not be updated: {{reason}}',
+  emptyTitle: 'No plan yet',
+  empty: 'Give this agent a job with several steps, and its stages and progress appear here after its turn. A question or a one-step job leaves no plan.',
+  background: 'Plan Flow does not plan background agents.',
+  failure: {
+    not_installed: 'Plan Flow needs Claude Code on the machine that runs Paseo. Install it there and sign in, so the claude command works.',
+    signed_out: 'Claude Code is not signed in on the machine that runs Paseo. Run claude there and sign in.',
+    usage_limit: 'The Claude account reached its usage limit. The plan updates again once the limit resets.',
+    timeout: 'The model took too long to answer. The plan tries again after the next turn.',
+    paused: 'Three model calls failed in a row, so Plan Flow paused its calls for 15 minutes.',
+    other: 'The plan could not be updated. It tries again after the next turn.',
+  },
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '{{done}} of {{total}} steps done',
   now: {
@@ -23,11 +32,11 @@ export const en = {
   },
   checks_one: '{{count}} step to check',
   checks_other: '{{count}} steps to check',
-  running: 'running',
+  running: 'Running',
   waiting: 'Your turn',
-  together: 'parallel',
-  expected: 'expected',
-  finished: 'Done',
+  together: 'Parallel',
+  expected: 'Expected',
+  finished: 'Result',
   fold: 'Fold {{title}}',
   unfold: 'Open {{title}}',
   status: {
@@ -39,6 +48,7 @@ export const en = {
     needs_check: 'to check',
   },
   badge: 'Plan: {{done}} of {{total}} steps done',
+  intro: 'Plan Flow is on. Give an agent a job with several steps and its plan appears in the Explorer; Open Plan Flow in the Command Center opens it any time.',
 }
 
 export type Messages = typeof en

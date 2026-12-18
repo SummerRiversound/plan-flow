@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { execFile } from 'node:child_process'
 import { spawnProcess, terminateProcess } from '@getpaseo/plugin/server'
+import { type FailureKind, failureKindOf } from '../shared/failure'
 import type { Ask } from './look'
 
 // The small model the planner runs on, at low effort, as the mod's planner does.
@@ -91,15 +92,18 @@ export const reasonOf = (stdout: string, stderr: string): string => {
 // The same reason for the log, with the exit code.
 export const failureOf = (code: number | null, stdout: string, stderr: string): string => `exit ${code ?? 'killed'}: ${reasonOf(stdout, stderr)}`
 
-// A call that gave no answer, and why.
-export type Failed = { error: string }
+// A call that gave no answer: why, in the words it gave, and what kind of failure that is.
+export type Failed = { error: string; kind: FailureKind }
+
+// Why the `claude` process could not start: a missing command is a setup the panel can name.
+export const spawnFailure = (e: Error & { code?: string }): Failed => ({ error: e.message, kind: e.code === 'ENOENT' ? 'not_installed' : 'other' })
 
 // After this many failed calls in a row an account's calls pause, so a broken setup cannot spawn Claude every turn.
 const FAILS_BEFORE_PAUSE = 3
 const PAUSE_MS = 15 * 60_000
 
 // Failures stay counted through a pause: one more failure after it pauses again, a success clears it.
-// `why` keeps the last failure's reason, so a paused call still says why.
+// `why` keeps the last failure's reason, so a paused call still says what failed.
 export const callGate = (now: () => number) => {
   const state = new Map<string, { fails: number; until: number; why?: string }>()
   return {
@@ -121,7 +125,7 @@ const gate = callGate(Date.now)
 const print = async (cwd: string, agentId: string, args: string[], prompt: string, timeoutMs: number, extra: Record<string, string> = {}): Promise<Printed | Failed> => {
   const account = await agentAccountEnv(agentId)
   const key = account?.CLAUDE_CONFIG_DIR ?? ''
-  if (gate.paused(key)) return { error: gate.why(key) ?? `calls paused for ${PAUSE_MS / 60_000} min after ${FAILS_BEFORE_PAUSE} failures in a row` }
+  if (gate.paused(key)) return { error: gate.why(key) ?? `calls paused for ${PAUSE_MS / 60_000} min after ${FAILS_BEFORE_PAUSE} failures in a row`, kind: 'paused' }
   const env: NodeJS.ProcessEnv = { ...process.env }
   if (account !== null) for (const k of ACCOUNT_KEYS) delete env[k]
   Object.assign(env, account, extra)
@@ -130,33 +134,34 @@ const print = async (cwd: string, agentId: string, args: string[], prompt: strin
     let out = ''
     let err = ''
     let done = false
-    // `why` is the panel's reason; `logged` adds what only the log needs, such as the exit code.
-    const stop = (answer: Printed | null, why?: string, logged = why) => {
+    // `failed` is what the panel shows; `logged` adds what only the log needs, such as the exit code.
+    const stop = (answer: Printed | null, failed?: Failed, logged = failed?.error) => {
       if (done) return
       done = true
       clearTimeout(timer)
       if (logged !== undefined) console.error(`[plan-flow] model call failed (${logged})`)
-      gate.record(key, answer !== null, why)
-      resolve(answer ?? { error: why ?? 'printed no answer' })
+      gate.record(key, answer !== null, failed?.error)
+      resolve(answer ?? failed ?? { error: 'printed no answer', kind: 'other' })
     }
     const timer = setTimeout(() => {
       void terminateProcess(child)
-      stop(null, `timed out after ${timeoutMs} ms`)
+      stop(null, { error: `timed out after ${timeoutMs} ms`, kind: 'timeout' })
     }, timeoutMs)
     child.stdout.on('data', (chunk: Buffer) => {
       out += chunk.toString()
       if (out.length > MAX_OUTPUT) {
         void terminateProcess(child)
-        stop(null, 'printed too much')
+        stop(null, { error: 'printed too much', kind: 'other' })
       }
     })
     child.stderr.on('data', (chunk: Buffer) => {
       if (err.length < 4096) err += chunk.toString()
     })
-    child.on('error', e => stop(null, e.message))
+    child.on('error', e => stop(null, spawnFailure(e)))
     child.on('close', code => {
       const answer = printedOf(out)
-      stop(answer, answer === null ? reasonOf(out, err) : undefined, answer === null ? failureOf(code, out, err) : undefined)
+      const why = answer === null ? reasonOf(out, err) : undefined
+      stop(answer, why === undefined ? undefined : { error: why, kind: failureKindOf(why) }, answer === null ? failureOf(code, out, err) : undefined)
     })
     child.stdin.end(prompt)
   })

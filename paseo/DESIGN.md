@@ -97,7 +97,7 @@ Paseo theme keys only; the hex values above are Paseo's dark theme, shown for re
 
 ## Typography
 
-Paseo's UI font. Weight marks the running step and the title; nothing is monospaced. The mod's words are kept (동시에, 답변 기다림, 예상, 진행 중) so the mod and the plugin read the same.
+Paseo's UI font. Weight marks the running step and the title; nothing is monospaced. The sizes above are set against Paseo's 14-point base and scale with Settings > Appearance on hosts that pass `theme.fontSize`. The mod's words are kept (동시에, 답변 기다림, 예상, 진행 중) so the mod and the plugin read the same.
 
 ## Layout
 
@@ -120,8 +120,13 @@ Short and decelerating, as current desktop apps move their lists: a box unfolds 
 - **Links:** under a step whose row shows, `PR #42` and short URLs in accent with Paseo's own link arrow; a file path shows its name.
 - **Closing card:** once every step is done and Claude summed it up, a card with a success border ends the axis.
 - **Expected work:** dashed cards with an `예상` tag after the last stage, never counted.
+- **Stages side by side:** one bracket above them and none below, so cards of different heights never leave a corner hanging.
+- **No plan yet:** a centred block with the list icon, a title and two lines on when a plan appears (work with several steps, not a question); a background agent is told it gets no plan.
+- **Plan not read:** the same centred block with the error's own words and a bordered `Try again` button 44 points high.
+- **Plan not updated:** a warning-bordered box above the plan: what went wrong and what to do in the person's language, then the words Claude Code gave, muted.
 - **Pill above the composer:** `step · 3/13` beside Tasks and Subagents while the agent's plan has open work; pressing it opens the panel.
 - **Workspace row badge:** `3/13` with a list icon for the workspace's newest plan with open work; nothing otherwise.
+- **Introduction:** one info toast, once per daemon that has never planned, saying a plan appears for work with several steps and where to open the panel.
 
 ## Do's and Don'ts
 

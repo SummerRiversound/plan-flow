@@ -19,7 +19,9 @@ Depois peça ao Claude qualquer tarefa que leve mais do que alguns passos. Em po
 
 ## Plugin do Paseo
 
-Desde a 0.3.0, o Plan Flow também é um plugin do [Paseo](https://paseo.sh). Ele mantém um quadro de plano ao vivo para cada agente, então você pode alternar entre muitos agentes e ainda ver em que ponto cada um está: um painel do plano que você abre pela pílula do Plan Flow acima do campo de mensagem de um agente ou pelo Explorer, e uma contagem de etapas concluídas na linha do espaço de trabalho.
+Desde a 0.3.0, o Plan Flow também é um plugin do [Paseo](https://paseo.sh). Ele mantém um quadro de plano ao vivo para cada agente, então você pode alternar entre muitos agentes e ainda ver em que ponto cada um está: um painel do plano que você abre pela pílula do Plan Flow acima do campo de mensagem de um agente enquanto o plano dele tiver trabalho pela frente, ou a qualquer momento pelo Explorer ou por "Abrir o Plan Flow" no Command Center, e uma contagem de etapas concluídas na linha do espaço de trabalho.
+
+![O painel do Plan Flow no Explorer do Paseo, ao lado do chat do agente, com a pílula acima do campo de mensagem e a contagem na linha do espaço de trabalho](paseo/assets/desk.png)
 
 Para instalar, abra a lista de plugins do Paseo e busque "Plan Flow". Ele precisa do Paseo 0.17.5 ou posterior e do comando `claude` com login na máquina que roda o daemon do Paseo. [A visão geral do plugin](paseo/OVERVIEW.pt-BR.md) diz o que ele envia e quanto custa.
 

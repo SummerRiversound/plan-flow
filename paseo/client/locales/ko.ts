@@ -7,8 +7,17 @@ export const ko: Messages = {
   loading: '계획을 불러오는 중…',
   failed: '계획을 읽지 못했어요.',
   retry: '다시 시도',
-  empty: '이 에이전트의 다음 턴이 끝나면 계획이 보여요.',
-  stalled: '계획을 갱신하지 못했어요: {{reason}}',
+  emptyTitle: '아직 계획이 없어요',
+  empty: '이 에이전트에게 여러 단계짜리 작업을 맡기면 턴이 끝난 뒤 단계와 진행 상황이 여기 그려져요. 질문이나 한 단계로 끝나는 작업은 계획을 만들지 않아요.',
+  background: 'Plan Flow는 백그라운드 에이전트의 계획을 그리지 않아요.',
+  failure: {
+    not_installed: 'Plan Flow에는 Paseo를 실행하는 컴퓨터의 Claude Code가 필요해요. 그 컴퓨터에 설치하고 로그인해서 claude 명령이 동작하게 해 주세요.',
+    signed_out: 'Paseo를 실행하는 컴퓨터에서 Claude Code에 로그인되어 있지 않아요. 그 컴퓨터에서 claude를 실행해 로그인해 주세요.',
+    usage_limit: 'Claude 계정이 사용 한도에 도달했어요. 한도가 초기화되면 계획이 다시 갱신돼요.',
+    timeout: '모델이 제시간에 답하지 않았어요. 다음 턴이 끝나면 다시 시도해요.',
+    paused: '모델 호출이 세 번 연속 실패해서 Plan Flow가 15분 동안 호출을 멈췄어요.',
+    other: '계획을 갱신하지 못했어요. 다음 턴이 끝나면 다시 시도해요.',
+  },
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '{{total}}단계 중 {{done}}단계 끝남',
   now: {
@@ -28,7 +37,7 @@ export const ko: Messages = {
   waiting: '답변 기다림',
   together: '동시에',
   expected: '예상',
-  finished: '끝난 일',
+  finished: '결과',
   fold: '{{title}} 접기',
   unfold: '{{title}} 펼치기',
   status: {
@@ -40,4 +49,5 @@ export const ko: Messages = {
     needs_check: '확인 필요',
   },
   badge: '계획 {{total}}단계 중 {{done}}단계 끝남',
+  intro: 'Plan Flow가 켜졌어요. 에이전트에게 여러 단계짜리 작업을 맡기면 Explorer에 계획이 그려져요. Command Center의 Plan Flow 열기로 언제든 열 수 있어요.',
 }

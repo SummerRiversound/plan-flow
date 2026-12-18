@@ -4,7 +4,7 @@ Plan Flow mantiene un tablero de plan en vivo para cada agente. El tablero muest
 
 ## Qué ves
 
-- **El panel del plan.** Ábrelo desde la píldora de Plan Flow sobre el campo de mensaje de un agente, o desde el Explorer. Cada etapa es una tarjeta unida a la siguiente por una línea; las etapas que van a la vez se colocan una al lado de otra. La etapa en la que está el agente está abierta, las terminadas se pliegan y una barra de progreso cuenta los pasos hechos.
+- **El panel del plan.** Ábrelo desde la píldora de Plan Flow sobre el campo de mensaje de un agente mientras a su plan le quede trabajo, y en cualquier momento desde el Explorer o con «Abrir Plan Flow» en el Command Center. Hasta el primer plan, el panel explica cuándo aparece uno. Cada etapa es una tarjeta unida a la siguiente por una línea; las etapas que van a la vez se colocan una al lado de otra. La etapa en la que está el agente está abierta, las terminadas se pliegan y una barra de progreso cuenta los pasos hechos.
 - **Pasos por comprobar.** Un paso que te espera (una elección, algo que probar en un dispositivo, una aprobación) se marca como por comprobar y se cuenta en la parte superior del panel.
 - **Un contador en la fila del espacio de trabajo.** Un espacio de trabajo cuyo agente tiene un plan sin terminar muestra cuántos de sus pasos están hechos, por ejemplo `3/8`.
 
@@ -32,7 +32,7 @@ Una pregunta, una charla o un trabajo de un solo paso dejan el tablero como est�
 ## Limitaciones
 
 - Sin el comando `claude` en la máquina del daemon no se dibuja ningún plan.
-- Cuando una llamada a un modelo no da respuesta, por ejemplo porque la cuenta llegó a un límite de uso, el panel muestra el motivo que dio Claude Code y conserva el último plan hasta que una llamada responda. Tras tres llamadas fallidas seguidas en una cuenta, sus llamadas se pausan 15 minutos.
+- Cuando una llamada a un modelo no da respuesta, por ejemplo porque la cuenta llegó a un límite de uso, el panel dice qué falló y qué hacer, como instalar Claude Code o esperar a que se restablezca el límite, muestra debajo el motivo que dio Claude Code y conserva el último plan hasta que una llamada responda. Tras tres llamadas fallidas seguidas en una cuenta, sus llamadas se pausan 15 minutos.
 - Los agentes en segundo plano no se planifican.
 - Una llamada para rehacer el plan lee las 2.000 entradas más recientes de la línea de tiempo de una sesión, así que los turnos más antiguos de una sesión muy larga no se leen.
 - El plan sigue el idioma en el que escribes.

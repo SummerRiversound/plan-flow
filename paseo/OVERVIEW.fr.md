@@ -4,7 +4,7 @@ Plan Flow tient un tableau de plan en direct pour chaque agent. Le tableau montr
 
 ## Ce que vous voyez
 
-- **Le panneau du plan.** Ouvrez-le depuis la pastille Plan Flow au-dessus du champ de saisie d'un agent, ou depuis l'Explorer. Chaque étape est une carte reliée à la suivante par une ligne ; les étapes qui se déroulent en même temps sont côte à côte. L'étape où en est l'agent est ouverte, les étapes finies se replient et une barre de progression compte les étapes terminées.
+- **Le panneau du plan.** Ouvrez-le depuis la pastille Plan Flow au-dessus du champ de saisie d'un agent tant que son plan a du travail en cours, et à tout moment depuis l'Explorer ou avec « Ouvrir Plan Flow » dans le Command Center. Avant le premier plan, le panneau indique quand il apparaît. Chaque étape est une carte reliée à la suivante par une ligne ; les étapes qui se déroulent en même temps sont côte à côte. L'étape où en est l'agent est ouverte, les étapes finies se replient et une barre de progression compte les étapes terminées.
 - **Les étapes à vérifier.** Une étape qui vous attend (un choix, quelque chose à essayer sur un appareil, une approbation) est marquée à vérifier et comptée en haut du panneau.
 - **Un compteur sur la ligne de l'espace de travail.** Un espace de travail dont l'agent a un plan inachevé montre combien de ses étapes sont terminées, par exemple `3/8`.
 
@@ -32,7 +32,7 @@ Une question, une discussion ou un travail en une seule étape laissent le table
 ## Limites
 
 - Sans la commande `claude` sur la machine du daemon, aucun plan n'est dessiné.
-- Quand un appel de modèle ne donne pas de réponse, par exemple parce que le compte a atteint une limite d'utilisation, le panneau affiche la raison donnée par Claude Code et garde le dernier plan jusqu'à ce qu'un appel réponde. Après trois appels échoués d'affilée sur un compte, ses appels sont suspendus pendant 15 minutes.
+- Quand un appel de modèle ne donne pas de réponse, par exemple parce que le compte a atteint une limite d'utilisation, le panneau dit ce qui n'a pas marché et quoi faire, par exemple installer Claude Code ou attendre que la limite se réinitialise, affiche dessous la raison donnée par Claude Code et garde le dernier plan jusqu'à ce qu'un appel réponde. Après trois appels échoués d'affilée sur un compte, ses appels sont suspendus pendant 15 minutes.
 - Les agents en arrière-plan n'ont pas de plan.
 - Un appel de remaniement lit les 2 000 entrées les plus récentes de la chronologie d'une session, donc les tours les plus anciens d'une très longue session ne sont pas lus.
 - Le plan suit la langue dans laquelle vous écrivez.

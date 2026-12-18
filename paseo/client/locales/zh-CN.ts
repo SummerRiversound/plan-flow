@@ -6,8 +6,17 @@ export const zhCN: Messages = {
   loading: '正在加载计划…',
   failed: '无法读取计划。',
   retry: '重试',
-  empty: '这个智能体的下一轮结束后，计划会显示在这里。',
-  stalled: '无法更新计划：{{reason}}',
+  emptyTitle: '还没有计划',
+  empty: '交给这个智能体一项多步骤的工作，这一轮结束后，阶段和进度会显示在这里。提问或一步就能完成的工作不会生成计划。',
+  background: 'Plan Flow 不为后台智能体生成计划。',
+  failure: {
+    not_installed: 'Plan Flow 需要运行 Paseo 的电脑上装有 Claude Code。请在那台电脑上安装并登录，让 claude 命令可以使用。',
+    signed_out: '运行 Paseo 的电脑上的 Claude Code 尚未登录。请在那台电脑上运行 claude 并登录。',
+    usage_limit: 'Claude 账号已达到用量上限。上限重置后，计划会继续更新。',
+    timeout: '模型回答超时。下一轮结束后会再试一次。',
+    paused: '模型调用连续失败三次，Plan Flow 已暂停调用 15 分钟。',
+    other: '无法更新计划。下一轮结束后会再试一次。',
+  },
   progress: '{{done}}/{{total}} · {{pct}}%',
   progressLabel: '共 {{total}} 步，已完成 {{done}} 步',
   now: {
@@ -27,7 +36,7 @@ export const zhCN: Messages = {
   waiting: '轮到你了',
   together: '并行',
   expected: '预计',
-  finished: '已完成',
+  finished: '结果',
   fold: '折叠 {{title}}',
   unfold: '展开 {{title}}',
   status: {
@@ -39,4 +48,5 @@ export const zhCN: Messages = {
     needs_check: '待确认',
   },
   badge: '计划：共 {{total}} 步，已完成 {{done}} 步',
+  intro: 'Plan Flow 已启用。交给智能体一项多步骤的工作，计划就会显示在 Explorer 中；也可以随时通过 Command Center 的“打开 Plan Flow”打开。',
 }

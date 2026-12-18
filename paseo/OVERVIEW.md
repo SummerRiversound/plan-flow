@@ -4,7 +4,7 @@ Plan Flow keeps a live plan board for each agent. The board shows what the work 
 
 ## What you see
 
-- **The plan panel.** Open it from the Plan Flow pill above an agent's composer, or from the Explorer. Each stage is a card joined to the next by a line; stages that run at the same time sit side by side. The stage the agent is on is open, finished stages fold, and a progress bar counts the finished steps.
+- **The plan panel.** Open it from the Plan Flow pill above an agent's composer while its plan has work left, and at any time from the Explorer or with Open Plan Flow in the Command Center. Until the first plan, the panel says when one appears. Each stage is a card joined to the next by a line; stages that run at the same time sit side by side. The stage the agent is on is open, finished stages fold, and a progress bar counts the finished steps.
 - **Steps to check.** A step that waits on you (a choice, something to try on a device, an approval) is marked to check and counted at the top of the panel.
 - **A count on the workspace row.** A workspace whose agent has an unfinished plan shows how many of its steps are done, such as `3/8`.
 
@@ -32,7 +32,7 @@ A question, a chat or a one-step job leaves the board as it is.
 ## Limitations
 
 - Without the `claude` command on the daemon machine, no plan is drawn.
-- When a model call gives no answer, for example because the account reached a usage limit, the panel shows the reason Claude Code gave and keeps the last plan until a call answers. After three failed calls in a row on one account, its calls pause for 15 minutes.
+- When a model call gives no answer, for example because the account reached a usage limit, the panel says what went wrong and what to do, such as installing Claude Code or waiting for the limit to reset, shows the reason Claude Code gave beneath it, and keeps the last plan until a call answers. After three failed calls in a row on one account, its calls pause for 15 minutes.
 - Background agents are not planned.
 - A reshaping call reads the newest 2,000 timeline entries of a session, so the oldest turns of a very long session are not read.
 - The plan follows the language you write in.

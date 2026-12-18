@@ -2,6 +2,13 @@
 
 All notable changes to this mod. Versions follow `version` in `.claude-plugin/plugin.json`; installed copies update when it changes.
 
+## 0.4.1 — 2026-12-18
+
+### Changed
+
+- `/flow demo` shows its sample boards in the language the mod speaks: all nine languages, where 0.4.0 showed them in English outside Korean.
+- The README says that Plan Flow is also a Paseo plugin and that it installs from Paseo's plugin list.
+
 ## 0.4.0 — 2026-12-18
 
 ### Added

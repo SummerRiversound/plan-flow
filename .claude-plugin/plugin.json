@@ -29,7 +29,14 @@
       "options": [
         "auto",
         "en",
-        "ko"
+        "ko",
+        "ja",
+        "zh-CN",
+        "zh-TW",
+        "es",
+        "pt-BR",
+        "de",
+        "fr"
       ],
       "default": "auto"
     },

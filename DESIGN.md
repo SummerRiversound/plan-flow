@@ -67,7 +67,7 @@ Three colours, each with one meaning; everything else is plain text or muted. Mo
 
 ## Typography
 
-The terminal's own monospace font; only weight varies. Every label comes in English and Korean; the Korean ones are quoted here. Bold marks the running item and the plan title. Hangul takes two cells, everything else one.
+The terminal's own monospace font; only weight varies. Every label comes in the nine languages of the `language` option; the Korean ones are quoted here. Bold marks the running item and the plan title. Hangul, CJK and fullwidth characters take two cells, everything else one.
 
 ## Layout
 

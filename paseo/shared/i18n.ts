@@ -1,10 +1,17 @@
-// What the mod says on screen, in English and Korean. English is the schema: the Korean
-// table must hold the same keys, which the type checks. The language is set once per
+// What the mod says on screen. English is the schema: Korean here and the tables in ./locales
+// must hold the same keys, which the type checks. The language is set once per
 // session (`setLanguage`); drawing reads it through `t()`.
 
+import { de } from './locales/de'
+import { es } from './locales/es'
+import { fr } from './locales/fr'
+import { ja } from './locales/ja'
+import { ptBR } from './locales/pt-BR'
+import { zhCN } from './locales/zh-CN'
+import { zhTW } from './locales/zh-TW'
 import type { Newer } from './version'
 
-export const LANGUAGES = ['en', 'ko'] as const
+export const LANGUAGES = ['en', 'ko', 'ja', 'zh-CN', 'zh-TW', 'es', 'pt-BR', 'de', 'fr'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 // The tokens a kind of model call used, summed.
@@ -194,7 +201,7 @@ const ko: Strings = {
   },
 }
 
-const TABLES: Record<Language, Strings> = { en, ko }
+const TABLES: Record<Language, Strings> = { en, ko, ja, 'zh-CN': zhCN, 'zh-TW': zhTW, es, 'pt-BR': ptBR, de, fr }
 
 let current: Language = 'en'
 
@@ -206,15 +213,26 @@ export const t = (): Strings => TABLES[current]
 
 export const isLanguage = (v: unknown): v is Language => (LANGUAGES as readonly unknown[]).includes(v)
 
-// Claude Code's `language` setting is free text ("Korean", "한국어", "ko"), and a locale reads
-// "ko_KR.UTF-8". A code must end at a separator, so "kotlin" names no language.
+// A code must end where the value ends or at a region or encoding separator, so "kotlin" or "default" names no language.
+const NAMES: [Language, RegExp][] = [
+  ['ko', /^(kor?([-_.@]|$)|korean|한국|한글)/],
+  ['en', /^(eng?([-_.@]|$)|english|영어)/],
+  ['ja', /^((ja|jpn?)([-_.@]|$)|japanese|日本)/],
+  ['es', /^((es|spa)([-_.@]|$)|spanish|espa[ñn]ol|castellano)/],
+  ['pt-BR', /^((pt|por)([-_.@]|$)|portuguese|portugu[eê]s)/],
+  ['de', /^((de|deu|ger)([-_.@]|$)|german|deutsch)/],
+  ['fr', /^((fr|fra|fre)([-_.@]|$)|french|fran[çc]ais)/],
+]
+
+// Claude Code's `language` setting is free text ("Korean", "日本語", "zh-TW"), and a locale reads "ja_JP.UTF-8".
 const recognize = (v: unknown): Language | undefined => {
   if (typeof v !== 'string') return undefined
   const s = v.trim().toLowerCase()
-  if (/^(kor?([-_.@]|$)|korean|한국|한글)/.test(s)) return 'ko'
-  if (/^(eng?([-_.@]|$)|english|영어)/.test(s)) return 'en'
-
-  return undefined
+  // Chinese, named anywhere ("Simplified Chinese"), reads Simplified unless it carries a Taiwan, Hong Kong, Macau or Traditional mark.
+  if (/^(zh|zho|chi)([-_.@]|$)|chinese|中文|汉语|漢語|简体|簡體|繁體|繁体|正體/.test(s)) {
+    return /[-_](tw|hk|mo|hant)\b|traditional|繁|正體/.test(s) ? 'zh-TW' : 'zh-CN'
+  }
+  return NAMES.find(([, pattern]) => pattern.test(s))?.[0]
 }
 
 // The option when it names a language, else Claude Code's language setting, else the locale, else English.

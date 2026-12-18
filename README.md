@@ -1,6 +1,6 @@
 # Plan Flow
 
-**English** | [한국어](README.ko.md)
+**English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Português](README.pt-BR.md) | [Deutsch](README.de.md) | [Français](README.fr.md)
 
 A [Claude Code](https://claude.com/claude-code) mod that shows the plan of the work Claude is doing, right inside Claude Code. A small model of the mod's own watches the session from the side and lays the work out as stages, tasks and checkpoints, and you watch it move: a live tree above the prompt while it works, and a flowchart in a side drawer when you want the whole picture.
 
@@ -46,7 +46,7 @@ Set them on the install screen, or later in `/config`.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `language` | `auto` | The language of the tree, the drawer and the notices: `en` or `ko`. `auto` follows Claude Code's own language setting, then the system locale, then English. |
+| `language` | `auto` | The language of the tree, the drawer and the notices: `en`, `ko`, `ja`, `zh-CN`, `zh-TW`, `es`, `pt-BR`, `de` or `fr`. `auto` follows Claude Code's own language setting, then the system locale, then English. |
 | `autoShow` | on | Shows the tree as soon as a plan starts. Off, it shows only after you type `/flow`. |
 | `enabled` | on | Runs plan-flow in each new session. Off, a session starts with no board and no model calls until you type `/flow on`. |
 | `design` | on | After an answer that followed work and left the board unchanged, Claude reshapes the plan in a fork of the conversation and says which steps are done. Off, only Haiku keeps the board, which costs less and follows the work less closely. |

@@ -1,6 +1,6 @@
 # Plan Flow
 
-[English](README.md) | **한국어**
+[English](README.md) | **한국어** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Português](README.pt-BR.md) | [Deutsch](README.de.md) | [Français](README.fr.md)
 
 Claude가 하고 있는 일의 계획을 Claude Code 안에 그려 주는 [Claude Code](https://claude.com/claude-code) 모드예요. 모드가 따로 쓰는 작은 모델이 옆에서 세션을 지켜보며 일을 단계, 작업, 확인 지점으로 나눠 두면, 작업하는 동안에는 입력창 위에 트리로, 전체를 보고 싶을 때는 옆 서랍에 흐름도로 진행이 보여요.
 
@@ -46,7 +46,7 @@ Claude Code 세션의 입력창에서:
 
 | 설정 | 기본값 | 하는 일 |
 | --- | --- | --- |
-| `language` | `auto` | 트리, 서랍, 알림의 언어예요. `en` 또는 `ko`를 고르고, `auto`는 Claude Code의 언어 설정, 그다음 시스템 로캘, 그다음 영어를 따라요. |
+| `language` | `auto` | 트리, 서랍, 알림의 언어예요. `en`, `ko`, `ja`, `zh-CN`, `zh-TW`, `es`, `pt-BR`, `de`, `fr` 중에서 고르고, `auto`는 Claude Code의 언어 설정, 그다음 시스템 로캘, 그다음 영어를 따라요. |
 | `autoShow` | 켬 | 계획이 시작되자마자 트리를 보여 줘요. 끄면 `/flow`를 입력한 뒤에만 보여요. |
 | `enabled` | 켬 | 새 세션마다 plan-flow를 켜요. 끄면 `/flow on`을 입력하기 전까지 계획판도 모델 호출도 없이 시작해요. |
 | `design` | 켬 | 작업 뒤 답변이 나왔는데 판이 그대로일 때 Claude가 대화를 이어받은 갈래(fork)에서 계획을 다시 다듬고, 어느 단계가 끝났는지 맞춰요. 끄면 Haiku만 판을 관리해서 비용은 줄지만 작업을 덜 정확히 따라가요. |

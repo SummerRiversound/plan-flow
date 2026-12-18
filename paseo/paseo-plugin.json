@@ -6,8 +6,29 @@
     "assets/panel.png"
   ],
   "translations": {
+    "zh-CN": {
+      "description": "为每个智能体提供实时计划板：阶段、检查点、智能体正在进行的步骤，以及等你确认的事项。"
+    },
+    "zh-TW": {
+      "description": "為每個代理提供即時計畫板：階段、檢查點、代理正在進行的步驟，以及等你確認的事項。"
+    },
+    "ja": {
+      "description": "エージェントごとのライブ計画ボード: 段階、チェックポイント、エージェントが今いるステップ、あなたを待っていること。"
+    },
     "ko": {
       "description": "에이전트마다 단계, 확인 지점, 지금 진행 중인 단계, 내 확인을 기다리는 일을 실시간 계획 보드로 보여 줍니다."
+    },
+    "es": {
+      "description": "Un tablero de plan en vivo para cada agente: etapas, puntos de control, el paso en el que está el agente y lo que te espera."
+    },
+    "pt-BR": {
+      "description": "Um quadro de plano ao vivo para cada agente: etapas, pontos de verificação, a etapa em que o agente está e o que espera por você."
+    },
+    "de": {
+      "description": "Ein Live-Planboard für jeden Agenten: Etappen, Prüfpunkte, der Schritt, an dem der Agent gerade ist, und was auf dich wartet."
+    },
+    "fr": {
+      "description": "Un tableau de plan en direct pour chaque agent : les étapes, les points de contrôle, l'étape où en est l'agent et ce qui vous attend."
     }
   },
   "requirements": {

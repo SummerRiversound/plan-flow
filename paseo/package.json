@@ -17,6 +17,7 @@
     "server/",
     "shared/",
     "OVERVIEW.md",
+    "OVERVIEW.*.md",
     "assets/"
   ],
   "scripts": {

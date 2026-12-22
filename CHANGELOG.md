@@ -2,6 +2,12 @@
 
 All notable changes to this mod. Versions follow `version` in `.claude-plugin/plugin.json`; installed copies update when it changes.
 
+## 0.4.3 — 2026-12-22
+
+### Changed
+
+- The Paseo plugin 0.3.1 keeps and reshapes the plan on the newest Haiku and Sonnet your Claude Code knows, where it reshaped the plan on Sonnet 5.5. The mod itself is unchanged.
+
 ## 0.4.2 — 2026-12-18
 
 ### Changed

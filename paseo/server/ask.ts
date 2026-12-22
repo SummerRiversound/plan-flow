@@ -5,10 +5,10 @@ import { type FailureKind, failureKindOf } from '../shared/failure'
 import type { Ask } from './look'
 
 // The small model the planner runs on, at low effort, as the mod's planner does.
-const PLANNER_MODEL = 'claude-haiku-5-5'
+const PLANNER_MODEL = 'haiku'
 // The design reads the whole session's log: a mid-size model, at low effort. Measured on two long
 // recorded sessions: about 37K input tokens, $0.12 and 30-45 s a design.
-const DESIGN_MODEL = 'claude-sonnet-5-5'
+const DESIGN_MODEL = 'sonnet'
 // A look given up on after this long; the call is killed, so it never answers late.
 const LOOK_TIMEOUT_MS = 90_000
 const DESIGN_TIMEOUT_MS = 120_000

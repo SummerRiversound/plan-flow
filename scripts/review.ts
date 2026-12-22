@@ -428,7 +428,7 @@ const logAsk = (model: string, events: readonly Heard[], board: Board): string =
 // what it gave back, the older part as requests and answers) with no prompt cache, as paseo/server/ask.ts calls it.
 const pluginAsk = (events: readonly Heard[], board: Board): string => pluginPrint(REPLAY_SYSTEM, replayDesignPrompt(board, events)).text
 const pluginPrint = (system: string, prompt: string): { text: string; cost: number; input: number; output: number } => {
-  const out = execFileSync('claude', ['--print', '--safe-mode', '--strict-mcp-config', '--no-session-persistence', '--tools', '', '--model', 'claude-sonnet-5-5', '--effort', 'low', '--output-format', 'json', '--system-prompt', system], {
+  const out = execFileSync('claude', ['--print', '--safe-mode', '--strict-mcp-config', '--no-session-persistence', '--tools', '', '--model', 'sonnet', '--effort', 'low', '--output-format', 'json', '--system-prompt', system], {
     input: prompt,
     env: { ...process.env, CMUX_CLAUDE_HOOKS_DISABLED: '1', DISABLE_PROMPT_CACHING: '1' },
     encoding: 'utf8',
